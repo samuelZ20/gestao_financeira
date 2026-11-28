@@ -1,47 +1,36 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
 import RotaProtegida from './components/RotaProtegida'
-import { useAuth } from './context/authContext'
 import Cadastro from './pages/Cadastro'
 import Categorias from './pages/Categorias'
+import EmConstrucao from './pages/EmConstrucao'
 import Extrato from './pages/Extrato'
 import Login from './pages/Login'
 
 export default function App() {
-  const { estaLogado, sair } = useAuth()
-
   return (
-    <>
-      {estaLogado && (
-        <nav style={{ display: 'flex', gap: 16, padding: '12px 24px' }}>
-          <Link to="/extrato">Extrato</Link>
-          <Link to="/categorias">Categorias</Link>
-          {/* RF003: Sair descarta o token; a RotaProtegida leva para o login */}
-          <button type="button" onClick={sair}>
-            Sair
-          </button>
-        </nav>
-      )}
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/cadastro" element={<Cadastro />} />
-        <Route
-          path="/extrato"
-          element={
-            <RotaProtegida>
-              <Extrato />
-            </RotaProtegida>
-          }
-        />
-        <Route
-          path="/categorias"
-          element={
-            <RotaProtegida>
-              <Categorias />
-            </RotaProtegida>
-          }
-        />
-        <Route path="*" element={<Navigate to="/extrato" replace />} />
-      </Routes>
-    </>
+    <Routes>
+      {/* Telas de acesso: ficam fora do menu */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/cadastro" element={<Cadastro />} />
+
+      {/* Telas internas: a rota-pai protege (RN17) e desenha o menu (Layout);
+          a tela de cada rota-filha aparece no lugar do <Outlet /> */}
+      <Route
+        element={
+          <RotaProtegida>
+            <Layout />
+          </RotaProtegida>
+        }
+      >
+        <Route path="/painel" element={<EmConstrucao titulo="Dashboard" />} />
+        <Route path="/extrato" element={<Extrato />} />
+        <Route path="/contas" element={<EmConstrucao titulo="Contas a pagar" />} />
+        <Route path="/categorias" element={<Categorias />} />
+        <Route path="/metas" element={<EmConstrucao titulo="Metas" />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/extrato" replace />} />
+    </Routes>
   )
 }

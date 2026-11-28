@@ -1,0 +1,29 @@
+/* Menu do topo (Layout.tsx). Usa as variáveis de index.css, então segue o tema claro/escuro. */
+.menu {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 12px 24px; border-bottom: 1px solid var(--border); text-align: left;
+}
+.menu-marca { font-weight: 600; font-size: 20px; color: var(--text-h); white-space: nowrap; }
+
+.menu-links { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.menu-links a {
+  padding: 6px 12px; border-radius: 8px; font-size: 15px;
+  color: var(--text-h); text-decoration: none;
+}
+.menu-links a:hover { background: var(--accent-bg); }
+/* Link da tela atual em destaque */
+.menu-links a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+
+.menu-acoes { display: flex; gap: 8px; margin-left: auto; }
+.menu-acoes button {
+  font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+}
+.menu-novo { border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+.menu-sair { border: 1px solid var(--border); background: transparent; color: var(--text-h); }
+.menu-sair:hover { border-color: var(--accent-border); }
+
+.menu-aviso { margin: 12px 24px 0; text-align: left; }
+
+/* Tela provisória (EmConstrucao.tsx) */
+.em-construcao { padding: 48px 24px; }
+.em-construcao h1 { font-size: 32px; margin: 0 0 12px; }
