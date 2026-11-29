@@ -51,3 +51,9 @@ class TokenResposta(BaseModel):
 
     access_token: str
     token_type: str = "bearer"
+
+
+class ExclusaoContaEntrada(BaseModel):
+    """Dados que a tela I_Perfil envia para excluir a conta (RF005)."""
+
+    senha: str  # RN20: confirma que é o dono da conta
