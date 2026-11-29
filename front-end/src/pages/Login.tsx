@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/authContext'
+import '../features/acesso/acesso.css'
 
 export default function Login() {
   const { estaLogado, entrar } = useAuth()
@@ -38,25 +39,34 @@ export default function Login() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: '64px auto', padding: 24 }}>
-      <h1>Meu Bolso</h1>
-      <form onSubmit={aoEnviar} style={{ display: 'grid', gap: 12 }}>
-        <label>
-          E-mail
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Senha
-          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
-        </label>
-        {erro && <p role="alert" style={{ color: 'crimson' }}>{erro}</p>}
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar no Meu Bolso'}
-        </button>
-      </form>
-      <p>
-        Não tem conta? <Link to="/cadastro">Criar conta</Link>
-      </p>
+    <main className="acesso">
+      <section className="acesso-cartao">
+        <h1>Meu Bolso</h1>
+        <p className="acesso-subtitulo">Seu controle financeiro pessoal</p>
+
+        <form className="acesso-form" onSubmit={aoEnviar}>
+          <div className="acesso-campo">
+            <label>
+              E-mail
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+          </div>
+          <div className="acesso-campo">
+            <label>
+              Senha
+              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+            </label>
+          </div>
+          {erro && <p role="alert" className="acesso-erro">{erro}</p>}
+          <button type="submit" className="acesso-botao" disabled={enviando}>
+            {enviando ? 'Entrando...' : 'Entrar no Meu Bolso'}
+          </button>
+        </form>
+
+        <p className="acesso-rodape">
+          Não tem conta? <Link to="/cadastro">Criar conta</Link>
+        </p>
+      </section>
     </main>
   )
 }
