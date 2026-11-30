@@ -1,5 +1,6 @@
 // Moldura das telas internas: menu no topo + a tela da rota atual (<Outlet />).
-// Atalho "+ Novo lançamento" (RF010) disponível em qualquer tela; "Sair" (RF003).
+// Atalho "+ Novo lançamento" (RF010) disponível em qualquer tela; "Sair" (RF003);
+// "Perfil" (avatar, RF005).
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
@@ -56,6 +57,19 @@ export default function Layout() {
           <button type="button" className="menu-sair" onClick={sair}>
             Sair
           </button>
+          {/* Avatar que leva ao I_Perfil (RF005); o texto acessível é "Perfil" */}
+          <NavLink
+            to="/perfil"
+            className="menu-perfil"
+            aria-label="Perfil"
+            title="Perfil"
+            onClick={() => setAviso(null)}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" fill="currentColor" />
+              <path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor" />
+            </svg>
+          </NavLink>
         </div>
       </header>
 
