@@ -50,6 +50,12 @@ p.acesso-erro {
   background: color-mix(in srgb, var(--erro) 12%, transparent);
 }
 
+/* Aviso de sucesso vindo de outra tela (ex.: conta excluída, RF005) */
+.acesso-aviso {
+  margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  background: rgba(30, 142, 62, 0.12); color: #1e8e3e;
+}
+
 .acesso-botao {
   font: inherit; font-size: 16px; font-weight: 600; padding: 12px; border-radius: 8px; cursor: pointer;
   width: 100%; border: 1px solid var(--accent); background: var(--accent); color: var(--bg);

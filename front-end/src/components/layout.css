@@ -14,7 +14,7 @@
 /* Link da tela atual em destaque */
 .menu-links a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
 
-.menu-acoes { display: flex; gap: 8px; margin-left: auto; }
+.menu-acoes { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .menu-acoes button {
   font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
 }
@@ -22,8 +22,25 @@
 .menu-sair { border: 1px solid var(--border); background: transparent; color: var(--text-h); }
 .menu-sair:hover { border-color: var(--accent-border); }
 
+/* Avatar do Perfil: círculo com ícone de pessoa */
+.menu-perfil {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--border); color: var(--text-h); background: var(--accent-bg);
+}
+.menu-perfil:hover { border-color: var(--accent-border); }
+.menu-perfil.active { border-color: var(--accent); color: var(--accent); }
+
 .menu-aviso { margin: 12px 24px 0; text-align: left; }
 
 /* Tela provisória (EmConstrucao.tsx) */
 .em-construcao { padding: 48px 24px; }
 .em-construcao h1 { font-size: 32px; margin: 0 0 12px; }
+
+/* Tela de Perfil (Perfil.tsx) */
+.perfil-cartao {
+  margin-top: 24px; padding: 20px; max-width: 520px;
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.perfil-cartao h2 { margin: 0 0 8px; font-size: 20px; }
+.perfil-cartao p { margin: 0 0 16px; }

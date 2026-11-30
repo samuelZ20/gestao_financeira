@@ -1,6 +1,6 @@
 // I_Login (RF002): formulário de entrada com e-mail e senha.
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/authContext'
 import '../features/acesso/acesso.css'
@@ -8,6 +8,8 @@ import '../features/acesso/acesso.css'
 export default function Login() {
   const { estaLogado, entrar } = useAuth()
   const navigate = useNavigate()
+  // Aviso vindo de outra tela, ex.: "Sua conta foi excluída." (RF005)
+  const aviso = (useLocation().state as { aviso?: string } | null)?.aviso
 
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -43,6 +45,12 @@ export default function Login() {
       <section className="acesso-cartao">
         <h1>Meu Bolso</h1>
         <p className="acesso-subtitulo">Seu controle financeiro pessoal</p>
+
+        {aviso && (
+          <p role="status" className="acesso-aviso">
+            {aviso}
+          </p>
+        )}
 
         <form className="acesso-form" onSubmit={aoEnviar}>
           <div className="acesso-campo">
