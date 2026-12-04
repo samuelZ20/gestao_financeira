@@ -4,7 +4,7 @@ from datetime import date
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import Categoria, ContaPagar
+from app.models import Categoria, ContaPagar, Lancamento
 from app.modules.contas.schemas import ContaEntrada
 from app.modules.lancamentos import service as lancamentos_service
 from app.modules.lancamentos.schemas import LancamentoEntrada
@@ -148,3 +148,51 @@ def desfazer_pagamento(db: Session, usuario_id: int, conta_id: int) -> ContaPaga
     db.flush()
     lancamentos_service.excluir_por_conta(db, usuario_id, lancamento_id)
     return _salvar(db, conta)
+
+
+def alterar(
+    db: Session, usuario_id: int, conta_id: int, dados: ContaEntrada
+) -> ContaPagar:
+    """RF016: altera a conta. Se já está paga, atualiza junto a despesa (RN10).
+
+    O campo "ja_foi_paga" não vale aqui: para pagar ou desfazer, use o RF018.
+    """
+    conta = _buscar_do_usuario(db, usuario_id, conta_id)
+    _buscar_categoria_despesa(db, usuario_id, dados.categoria_id)  # RN25
+
+    conta.descricao = dados.descricao
+    conta.valor = dados.valor
+    conta.vencimento = dados.vencimento
+    conta.categoria_id = dados.categoria_id
+
+    if conta.status == "paga":
+        # A despesa acompanha a conta, mas mantém a data em que foi paga
+        lancamento = db.get(Lancamento, conta.lancamento_id)
+        lancamentos_service.alterar_por_conta(
+            db,
+            usuario_id,
+            conta.lancamento_id,
+            LancamentoEntrada(
+                tipo="despesa",
+                descricao=conta.descricao,
+                valor=conta.valor,
+                data=lancamento.data,
+                categoria_id=conta.categoria_id,
+            ),
+        )
+    else:
+        conta.status = _status_em_aberto(conta)  # RN05: o vencimento pode ter mudado
+    return _salvar(db, conta)
+
+
+def excluir(db: Session, usuario_id: int, conta_id: int) -> None:
+    """RF017: exclui a conta. Se está paga, exclui junto a despesa (RN10)."""
+    conta = _buscar_do_usuario(db, usuario_id, conta_id)
+    lancamento_id = conta.lancamento_id
+
+    # Primeiro sai a conta, que aponta para o lançamento; depois o lançamento
+    db.delete(conta)
+    db.flush()
+    if lancamento_id is not None:
+        lancamentos_service.excluir_por_conta(db, usuario_id, lancamento_id)
+    db.commit()
