@@ -1,10 +1,32 @@
 /* I_ContasAPagar: o resto do visual (tabela, botões, modal, avisos) vem de lancamentos.css */
 
-/* RF015: destaques da lista */
-.tabela tr.linha-atrasada { background: rgba(192, 57, 43, 0.08); }
-.tabela tr.linha-em-breve { background: rgba(230, 126, 34, 0.10); }
+/* Topo: título + botão à esquerda, total em aberto à direita */
+.contas-topo { align-items: flex-end; }
+.contas-topo h1 { margin-bottom: 8px; }
+.contas-total { display: flex; flex-direction: column; align-items: flex-end; }
+.contas-total strong { font-size: 28px; color: var(--text-h); }
+.contas-total span { font-size: 14px; }
 
-.status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+/* RF015: grade de cartões, uma conta por cartão */
+.contas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.conta-cartao {
+  display: flex; flex-direction: column; gap: 6px; padding: 20px;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--bg); box-shadow: var(--shadow);
+}
+.conta-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.conta-categoria { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.conta-descricao { margin: 0; font-size: 20px; color: var(--text-h); overflow-wrap: anywhere; }
+.conta-valor { margin: 8px 0 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.conta-valor strong { font-size: 24px; color: var(--text-h); }
+.conta-vencimento { margin: 0; font-size: 13px; }
+.conta-cartao .acoes-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.conta-cartao .acoes-linha button:first-child { flex: 1; }
+
+/* RF015: destaques (atrasada e vence em breve) */
+.conta-cartao.linha-atrasada { border-color: rgba(192, 57, 43, 0.5); background: rgba(192, 57, 43, 0.06); }
+.conta-cartao.linha-em-breve { border-color: rgba(230, 126, 34, 0.5); background: rgba(230, 126, 34, 0.08); }
+
+.status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .status-pendente { background: var(--accent-bg); color: var(--accent); }
 .status-paga { background: rgba(30, 142, 62, 0.12); color: #1e8e3e; }
 .status-atrasada { background: rgba(192, 57, 43, 0.12); color: #c0392b; }
@@ -17,4 +39,4 @@
 .campo-marcar { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 
 /* RN30: "todo dia 10" ao lado do valor da conta recorrente */
-.recorrente { display: block; font-size: 12px; color: var(--text); opacity: 0.7; }
+.recorrente { font-size: 14px; color: var(--text); }

@@ -25,11 +25,11 @@ function selo(c: Conta): { texto: string; classe: string } {
   return { texto: 'Pendente', classe: 'status-pendente' }
 }
 
-// RF015: destaca a linha das atrasadas e das que vencem em até 7 dias
-function classeDaLinha(c: Conta): string {
-  if (c.status === 'atrasada') return 'linha-atrasada'
-  if (c.vence_em_breve) return 'linha-em-breve'
-  return ''
+// RF015: destaca o cartão das atrasadas e das que vencem em até 7 dias
+function classeDoCartao(c: Conta): string {
+  if (c.status === 'atrasada') return 'conta-cartao linha-atrasada'
+  if (c.vence_em_breve) return 'conta-cartao linha-em-breve'
+  return 'conta-cartao'
 }
 
 export default function ContasAPagar() {
@@ -70,6 +70,10 @@ export default function ContasAPagar() {
 
   const atrasadas = contas.filter((c) => c.status === 'atrasada').length
   const emBreve = contas.filter((c) => c.vence_em_breve).length
+  // Soma do que ainda falta pagar (pendentes + atrasadas)
+  const totalEmAberto = contas
+    .filter((c) => c.status !== 'paga')
+    .reduce((soma, c) => soma + c.valor, 0)
 
   function abrirNova() {
     setEditando(null)
@@ -133,11 +137,19 @@ export default function ContasAPagar() {
 
   return (
     <main className="extrato">
-      <header className="extrato-topo">
-        <h1>Contas a pagar</h1>
-        <button type="button" onClick={abrirNova}>
-          + Nova conta
-        </button>
+      <header className="extrato-topo contas-topo">
+        <div>
+          <h1>Contas a pagar</h1>
+          <button type="button" onClick={abrirNova}>
+            + Nova conta
+          </button>
+        </div>
+        {contas.length > 0 && (
+          <div className="contas-total">
+            <strong>{formatCurrency(totalEmAberto)}</strong>
+            <span>em aberto</span>
+          </div>
+        )}
       </header>
 
       {aviso && (
@@ -164,59 +176,48 @@ export default function ContasAPagar() {
             </span>
           </p>
 
-          <table className="tabela">
-            <thead>
-              <tr>
-                <th>Vencimento</th>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th className="direita">Valor</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {contas.map((c) => {
-                const { texto, classe } = selo(c)
-                return (
-                  <tr key={c.id} className={classeDaLinha(c)}>
-                    <td>{formatDate(c.vencimento)}</td>
-                    <td>{c.descricao}</td>
-                    <td>{nomesCategorias[c.categoria_id] ?? '—'}</td>
-                    <td className="direita">
-                      {formatCurrency(c.valor)}
-                      {c.recorrente && (
-                        <small className="recorrente">
-                          {' '}
-                          todo dia {Number(c.vencimento.slice(8, 10))}
-                        </small>
-                      )}
-                    </td>
-                    <td>
-                      <span className={`status ${classe}`}>{texto}</span>
-                    </td>
-                    <td className="acoes-linha">
-                      {c.status === 'paga' ? (
-                        <button type="button" className="secundario" onClick={() => desfazer(c)}>
-                          Desfazer pagamento
-                        </button>
-                      ) : (
-                        <button type="button" onClick={() => pagar(c)}>
-                          Marcar como paga
-                        </button>
-                      )}
-                      <button type="button" className="secundario" onClick={() => abrirEdicao(c)}>
-                        Editar
+          <div className="contas-grade">
+            {contas.map((c) => {
+              const { texto, classe } = selo(c)
+              return (
+                <article key={c.id} className={classeDoCartao(c)}>
+                  <div className="conta-cabecalho">
+                    <span className="conta-categoria">
+                      {nomesCategorias[c.categoria_id] ?? '—'}
+                    </span>
+                    <span className={`status ${classe}`}>{texto}</span>
+                  </div>
+                  <h3 className="conta-descricao">{c.descricao}</h3>
+                  <p className="conta-valor">
+                    <strong>{formatCurrency(c.valor)}</strong>
+                    {c.recorrente && (
+                      <small className="recorrente">
+                        todo dia {Number(c.vencimento.slice(8, 10))}
+                      </small>
+                    )}
+                  </p>
+                  <p className="conta-vencimento">Vence em {formatDate(c.vencimento)}</p>
+                  <div className="acoes-linha">
+                    {c.status === 'paga' ? (
+                      <button type="button" className="secundario" onClick={() => desfazer(c)}>
+                        Desfazer pagamento
                       </button>
-                      <button type="button" className="perigo" onClick={() => setExcluindo(c)}>
-                        Excluir
+                    ) : (
+                      <button type="button" onClick={() => pagar(c)}>
+                        Marcar como paga
                       </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                    )}
+                    <button type="button" className="secundario" onClick={() => abrirEdicao(c)}>
+                      Editar
+                    </button>
+                    <button type="button" className="perigo" onClick={() => setExcluindo(c)}>
+                      Excluir
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
         </>
       )}
 

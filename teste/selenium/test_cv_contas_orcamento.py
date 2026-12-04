@@ -108,6 +108,15 @@ def linha(driver, texto):
     return esperar(driver, f"//tbody/tr[td[contains(normalize-space(), '{texto}')]]")
 
 
+def cartao_conta(driver, texto):
+    """O cartão (<article>) da conta a pagar que tem esta descrição."""
+    return esperar(
+        driver,
+        f"//article[contains(@class, 'conta-cartao')]"
+        f"[.//h3[contains(normalize-space(), '{texto}')]]",
+    )
+
+
 # ---------- Casos ----------
 
 
@@ -144,7 +153,7 @@ def test_cv14_conta_vencida_aparece_como_atrasada(driver, usuario):
 
     # Assert: aviso, selo "Atrasada", linha destacada e resumo (RN05)
     assert aviso_verde(driver) == "Conta cadastrada."
-    conta = linha(driver, "internet")
+    conta = cartao_conta(driver, "internet")
     assert conta.find_element("xpath", ".//span[contains(@class, 'status')]").text == "Atrasada"
     assert "linha-atrasada" in conta.get_attribute("class")
     resumo = esperar(driver, "//p[@class='resumo-contas']")
@@ -158,13 +167,13 @@ def test_cv15_pagar_conta_registra_a_despesa_no_extrato(driver, usuario):
     ir_para(driver, "Contas a pagar", "Contas a pagar")
 
     # Act: marcar como paga
-    linha(driver, "internet").find_element("xpath", ".//button[normalize-space()='Marcar como paga']").click()
+    cartao_conta(driver, "internet").find_element("xpath", ".//button[normalize-space()='Marcar como paga']").click()
 
     # Assert 1: aviso (IS_ContaPaga) e selo "Paga"
     assert aviso_verde(driver).startswith(
         'Conta "internet" paga. A despesa foi registrada no extrato.')
     WebDriverWait(driver, 5).until(
-        lambda d: linha(d, "internet").find_element(
+        lambda d: cartao_conta(d, "internet").find_element(
             "xpath", ".//span[contains(@class, 'status')]").text == "Paga")
 
     # Assert 2: a despesa está no Extrato, com a data de hoje e o selo "conta paga" (RN06)
