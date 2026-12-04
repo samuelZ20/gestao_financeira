@@ -1,17 +1,17 @@
-// I_Metas (RF021 a RF024): os desejos do usuário em cartões.
+// I_Metas (RF021 a RF024): os desejos do usuário em cartões, com a situação (RF022, RN08).
 import { useEffect, useState } from 'react'
 import ConfirmacaoExclusao from '../features/lancamentos/components/ConfirmacaoExclusao'
 import { lerErroDaApi } from '../features/lancamentos/services/erros'
 import FormularioDesejo from '../features/metas/components/FormularioDesejo'
 import { excluirDesejo, listarDesejos } from '../features/metas/services/metasService'
-import type { Desejo } from '../features/metas/types'
+import type { Desejo, DesejoComSituacao } from '../features/metas/types'
 import { formatCurrency } from '../shared/utils/formatters'
 // Reaproveita o visual do Extrato (botões, modal, avisos) e acrescenta os cartões
 import '../features/lancamentos/lancamentos.css'
 import '../features/metas/metas.css'
 
 export default function Metas() {
-  const [desejos, setDesejos] = useState<Desejo[]>([])
+  const [desejos, setDesejos] = useState<DesejoComSituacao[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -22,7 +22,9 @@ export default function Metas() {
 
   const [recarga, setRecarga] = useState(0) // aumentar o número = buscar de novo
 
-  // RF022 (lista): busca ao abrir a tela e a cada recarregar().
+  // RF022: busca ao abrir a tela e a cada recarregar(). A situação (pode comprar,
+  // quanto falta, progresso) vem pronta do back; por isso, depois de cadastrar,
+  // alterar ou excluir, a lista é buscada de novo.
   // Mesmo padrão de Categorias: o estado só muda quando a resposta chega.
   useEffect(() => {
     let cancelado = false // evita mexer no estado depois que a tela fechou
@@ -111,9 +113,25 @@ export default function Metas() {
               )}
               <p className="valor">{formatCurrency(d.valor)}</p>
 
-              {/* TODO RF022 - SITUAÇÃO do desejo: entra aqui quando o saldo existir.
-                  "Pode comprar" se o saldo cobrir o valor; senão, quanto falta
-                  + barra de progresso (saldo / valor). */}
+              {/* RF022 / RN08: situação calculada no back com o saldo atual */}
+              {d.pode_comprar ? (
+                <span className="selo-pode-comprar">Pode comprar</span>
+              ) : (
+                <div className="situacao">
+                  <p className="falta">Faltam {formatCurrency(d.falta)}</p>
+                  <div
+                    className="barra-progresso"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={d.progresso}
+                    aria-label={`Progresso de ${d.nome}`}
+                  >
+                    <div className="barra-preenchida" style={{ width: `${d.progresso}%` }} />
+                  </div>
+                  <small className="percentual">{d.progresso}%</small>
+                </div>
+              )}
 
               <div className="acoes-linha">
                 <button type="button" className="secundario" onClick={() => abrirEdicao(d)}>

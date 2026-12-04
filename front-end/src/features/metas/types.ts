@@ -7,6 +7,13 @@ export interface Desejo {
   valor: number
 }
 
+// Desejo da lista (GET /desejos) com a situação calculada no back (RF022, RN08)
+export interface DesejoComSituacao extends Desejo {
+  pode_comprar: boolean // o saldo atual cobre o valor
+  falta: number // quanto falta juntar (0 quando pode comprar)
+  progresso: number // de 0 a 100
+}
+
 // O que o formulário envia ao cadastrar (RF021) ou alterar (RF023)
 export interface DesejoForm {
   nome: string
