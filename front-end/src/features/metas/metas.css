@@ -1,57 +1,79 @@
-/* I_Metas: o resto do visual (botões, modal, avisos) vem de lancamentos.css */
+/* I_Metas: cartões dos desejos (docs/prototipo/metas.jpg e metas-desejos.jpg).
+   O resto do visual (botões, modal, avisos) vem de lancamentos.css */
 .grade-desejos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-  margin-top: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
 }
 
 .cartao-desejo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px;
+  gap: 10px;
+  padding: 28px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
+  border-radius: var(--raio);
+  background: var(--surface);
   box-shadow: var(--shadow);
+  animation: surgir 0.35s ease-out backwards;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.cartao-desejo h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.cartao-desejo:hover { transform: translateY(-3px); box-shadow: var(--shadow-alta); }
+/* Cartões escalonados */
+.cartao-desejo:nth-child(2) { animation-delay: 50ms; }
+.cartao-desejo:nth-child(3) { animation-delay: 100ms; }
+.cartao-desejo:nth-child(4) { animation-delay: 150ms; }
+.cartao-desejo:nth-child(5) { animation-delay: 200ms; }
+.cartao-desejo:nth-child(6) { animation-delay: 250ms; }
+.cartao-desejo:nth-child(n + 7) { animation-delay: 300ms; }
+
+.cartao-desejo h2 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
 .cartao-desejo .descricao { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .cartao-desejo .sem-descricao { opacity: 0.6; font-style: italic; }
-.cartao-desejo .valor { margin: 0; font-size: 22px; font-weight: 600; color: var(--text-h); }
-.cartao-desejo .acoes-linha { margin-top: auto; padding-top: 8px; }
+.cartao-desejo .valor { margin: 6px 0 0; font-size: 24px; font-weight: 700; color: var(--text-h); }
+.cartao-desejo .acoes-linha { margin-top: auto; padding-top: 10px; }
 
 /* Descrição do formulário (lancamentos.css só estiliza input e select) */
 .modal textarea {
-  font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--bg); color: var(--text-h); resize: vertical; min-height: 70px;
+  font: inherit; font-size: 15px; padding: 12px 18px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--campo-bg); color: var(--text-h); resize: vertical; min-height: 80px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+.modal textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
 .campo .contador { font-size: 12px; opacity: 0.7; align-self: flex-end; }
 
 /* RF022 / RN08: situação do desejo */
 .selo-pode-comprar {
   align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  /* Mesmo verde do aviso de sucesso (lancamentos.css); o index.css não tem variável de verde */
-  background: rgba(30, 142, 62, 0.12);
-  color: #1e8e3e;
+  padding: 6px 14px;
+  border-radius: var(--raio-pilula);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--positivo-bg);
+  color: #3e4a27;
 }
-.situacao { display: flex; flex-direction: column; gap: 4px; }
-.situacao .falta { margin: 0; font-size: 14px; color: var(--text-h); }
+.situacao { display: flex; flex-direction: column; gap: 6px; }
+.situacao .falta { margin: 0; font-size: 14px; color: var(--text-h); font-weight: 600; }
 .barra-progresso {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--border);
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--trilha);
   overflow: hidden;
 }
+/* Barra que cresce da esquerda ao aparecer */
 .barra-preenchida {
   height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
+  border-radius: var(--raio-pilula);
+  background: #d9824a;
+  transform-origin: left center;
   transition: width 0.3s ease;
+  animation: crescer 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s backwards;
 }
-.situacao .percentual { align-self: flex-end; font-size: 12px; color: var(--text); }
+.situacao .percentual {
+  align-self: flex-start; font-size: 12px; font-weight: 800;
+  padding: 4px 12px; border-radius: var(--raio-pilula);
+  background: var(--accent-bg); color: var(--accent-texto);
+}

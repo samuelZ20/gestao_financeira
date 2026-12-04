@@ -27,7 +27,10 @@ export default function Perfil() {
   return (
     <main className="extrato">
       <header className="extrato-topo">
-        <h1>Perfil</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Sua conta</p>
+          <h1>Perfil</h1>
+        </div>
       </header>
 
       <section className="perfil-cartao">

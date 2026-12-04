@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/authContext'
 import { cadastrar, type CadastroForm } from '../features/acesso/services/acessoService'
+import PainelAcesso from '../features/acesso/components/PainelAcesso'
 import '../features/acesso/acesso.css'
 
 // Um erro por campo: { email: 'Este e-mail já está cadastrado.' }
@@ -67,6 +68,7 @@ export default function Cadastro() {
 
   return (
     <main className="acesso">
+      <PainelAcesso />
       <section className="acesso-cartao">
         <h1>Criar conta</h1>
         <p className="acesso-subtitulo">Comece a organizar suas finanças</p>

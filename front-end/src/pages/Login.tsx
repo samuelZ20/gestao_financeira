@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/authContext'
+import PainelAcesso from '../features/acesso/components/PainelAcesso'
 import '../features/acesso/acesso.css'
 
 export default function Login() {
@@ -42,6 +43,7 @@ export default function Login() {
 
   return (
     <main className="acesso">
+      <PainelAcesso />
       <section className="acesso-cartao">
         <h1>Meu Bolso</h1>
         <p className="acesso-subtitulo">Seu controle financeiro pessoal</p>
