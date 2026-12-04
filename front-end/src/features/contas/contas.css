@@ -1,17 +1,58 @@
-/* I_ContasAPagar: o resto do visual (tabela, botões, modal, avisos) vem de lancamentos.css */
+/* I_ContasAPagar: o resto do visual (botões, modal, avisos) vem de lancamentos.css */
 
-/* RF015: destaques da lista */
-.tabela tr.linha-atrasada { background: rgba(192, 57, 43, 0.08); }
-.tabela tr.linha-em-breve { background: rgba(230, 126, 34, 0.10); }
+/* ---------- Cartão de conta ----------
+   Colunas: 1 vencimento, 2 descrição, 3 categoria, 4 valor, 5 status, 6 ações */
+.contas-cartoes tbody tr {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'cat cat status'
+    'desc desc desc'
+    'valor venc venc'
+    'acoes acoes acoes';
+}
+.contas-cartoes td:nth-child(1) { grid-area: venc; font-size: 14px; color: var(--text); }
+.contas-cartoes td:nth-child(1)::before { content: 'vence em '; }
+.contas-cartoes td:nth-child(2) {
+  grid-area: desc; font-family: var(--heading); font-weight: 800; font-variation-settings: 'SOFT' 100;
+  font-size: 22px; line-height: 1.2; overflow-wrap: anywhere;
+}
+.contas-cartoes td:nth-child(3) {
+  grid-area: cat; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--positivo);
+}
+.contas-cartoes td.direita {
+  grid-area: valor; text-align: left; font-family: var(--heading); font-weight: 800;
+  font-variation-settings: 'SOFT' 100; font-size: 24px;
+}
+.contas-cartoes td:nth-child(5) { grid-area: status; justify-self: end; }
+.contas-cartoes td:nth-child(6) { grid-area: acoes; }
 
-.status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
-.status-pendente { background: var(--accent-bg); color: var(--accent); }
-.status-paga { background: rgba(30, 142, 62, 0.12); color: #1e8e3e; }
-.status-atrasada { background: rgba(192, 57, 43, 0.12); color: #c0392b; }
-.status-em-breve { background: rgba(230, 126, 34, 0.15); color: #b35900; }
+/* RF015: destaques (atrasada e vence em breve) */
+.tabela tr.linha-atrasada { background: rgba(176, 65, 46, 0.06); }
+.tabela tr.linha-em-breve { background: rgba(184, 101, 30, 0.07); }
+.tabela-cartoes tr.linha-atrasada,
+.tabela-cartoes tr.linha-atrasada:hover { background: #fbefe9; border-color: rgba(176, 65, 46, 0.35); }
+.tabela-cartoes tr.linha-em-breve,
+.tabela-cartoes tr.linha-em-breve:hover { background: #fcf1e4; border-color: rgba(184, 101, 30, 0.35); }
 
-.resumo-contas { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
-.resumo-contas span { font-size: 14px; }
+/* Selo de status (o texto não muda de caixa: os testes leem o texto) */
+.status {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
+  padding: 4px 12px; border-radius: var(--raio-pilula); white-space: nowrap;
+}
+.status-pendente { background: var(--accent-bg); color: var(--accent-texto); }
+.status-paga { background: var(--positivo-bg); color: #3e4a27; }
+.status-atrasada { background: var(--negativo-bg); color: var(--negativo); }
+.status-em-breve { background: var(--atencao-bg); color: #8a4a12; }
+
+/* Resumo (Atrasadas / Vencem em até 7 dias) em pílulas */
+.resumo-contas { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 12px; }
+.resumo-contas span {
+  font-size: 14px; padding: 8px 16px; border-radius: var(--raio-pilula);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+}
+.resumo-contas strong { color: var(--text-h); }
+.resumo-contas strong.negativo { color: var(--negativo); }
 
 /* Caixa "Esta conta já foi paga" do formulário */
-.campo-marcar { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.campo-marcar { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-h); cursor: pointer; }
+.campo-marcar input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }

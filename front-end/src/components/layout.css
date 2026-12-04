@@ -1,46 +1,78 @@
-/* Menu do topo (Layout.tsx). Usa as variáveis de index.css, então segue o tema claro/escuro. */
+/* Menu do topo (Layout.tsx), no visual do protótipo (docs/prototipo/dashboard.jpg). */
 .menu {
-  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-  padding: 12px 24px; border-bottom: 1px solid var(--border); text-align: left;
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 14px 32px; border-bottom: 1px solid var(--border); background: var(--bg);
+  animation: aparecer 0.3s ease-out backwards;
 }
-.menu-marca { font-weight: 600; font-size: 20px; color: var(--text-h); white-space: nowrap; }
 
+/* Marca: bolinha terracota + "Meu Bolso" na serifada */
+.menu-marca {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--heading); font-weight: 800; font-variation-settings: 'SOFT' 100;
+  font-size: 24px; color: var(--text-h); white-space: nowrap;
+}
+.menu-marca::before {
+  content: ''; width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+}
+
+/* Links em pílula; o da tela atual em pêssego */
 .menu-links { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .menu-links a {
-  padding: 6px 12px; border-radius: 8px; font-size: 15px;
-  color: var(--text-h); text-decoration: none;
+  padding: 8px 16px; border-radius: var(--raio-pilula); font-size: 15px; font-weight: 600;
+  color: var(--text); text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
 }
-.menu-links a:hover { background: var(--accent-bg); }
-/* Link da tela atual em destaque */
-.menu-links a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.menu-links a:hover { background: var(--trilha); color: var(--text-h); }
+.menu-links a.active { background: var(--accent-bg); color: var(--accent-texto); }
 
-.menu-acoes { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.menu-acoes { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .menu-acoes button {
-  font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 700; padding: 10px 20px;
+  border-radius: var(--raio-pilula); cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
 }
-.menu-novo { border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
-.menu-sair { border: 1px solid var(--border); background: transparent; color: var(--text-h); }
-.menu-sair:hover { border-color: var(--accent-border); }
+.menu-acoes button:active { transform: translateY(1px) scale(0.98); }
+.menu-novo {
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(200, 112, 58, 0.8);
+}
+.menu-novo:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+/* Sair discreto: só texto, ganha fundo no hover */
+.menu-sair { border: 1px solid transparent; background: transparent; color: var(--text); }
+.menu-sair:hover { background: var(--trilha); color: var(--text-h); }
 
-/* Avatar do Perfil: círculo com ícone de pessoa */
+/* Avatar do Perfil: círculo claro com ícone de pessoa */
 .menu-perfil {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 50%;
-  border: 1px solid var(--border); color: var(--text-h); background: var(--accent-bg);
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--border); color: var(--text-h); background: var(--surface);
+  transition: border-color 0.2s, background-color 0.2s;
 }
 .menu-perfil:hover { border-color: var(--accent-border); }
-.menu-perfil.active { border-color: var(--accent); color: var(--accent); }
+.menu-perfil.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-texto); }
 
-.menu-aviso { margin: 12px 24px 0; text-align: left; }
+.menu-aviso { margin: 16px 32px 0; }
+
+@media (max-width: 720px) {
+  .menu { padding: 12px 16px; gap: 12px; }
+  .menu-aviso { margin: 12px 16px 0; }
+}
 
 /* Tela provisória (EmConstrucao.tsx) */
 .em-construcao { padding: 48px 24px; }
 .em-construcao h1 { font-size: 32px; margin: 0 0 12px; }
 
-/* Tela de Perfil (Perfil.tsx) */
+/* Tela de Perfil (Perfil.tsx): cartão claro */
 .perfil-cartao {
-  margin-top: 24px; padding: 20px; max-width: 520px;
-  border: 1px solid var(--border); border-radius: 12px;
+  margin-top: 28px; padding: 28px 32px; max-width: 560px;
+  border: 1px solid var(--border); border-radius: var(--raio);
+  background: var(--surface); box-shadow: var(--shadow);
+  animation: surgir 0.35s ease-out 0.08s backwards;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.perfil-cartao h2 { margin: 0 0 8px; font-size: 20px; }
-.perfil-cartao p { margin: 0 0 16px; }
+.perfil-cartao:hover { transform: translateY(-3px); box-shadow: var(--shadow-alta); }
+.perfil-cartao h2 { margin: 0 0 8px; font-size: 22px; }
+.perfil-cartao p { margin: 0 0 20px; }
+/* "Excluir minha conta": ação forte, em vermelho cheio */
+.perfil-cartao button.perigo { background: var(--negativo); border-color: var(--negativo); color: #fff; }
+.perfil-cartao button.perigo:hover:not(:disabled) { background: #8f3324; border-color: #8f3324; }

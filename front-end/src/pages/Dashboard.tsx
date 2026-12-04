@@ -60,7 +60,10 @@ export default function Dashboard() {
   return (
     <main className="painel">
       <header className="painel-topo">
-        <h1>Dashboard</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Resumo</p>
+          <h1>Dashboard</h1>
+        </div>
       </header>
 
       <FiltroPeriodo periodo={periodo} onChange={escolher} />

@@ -1,0 +1,36 @@
+/* I_Categorias: cada linha da tabela vira um cartão (docs/prototipo/categorias.jpg).
+   A grade de cartões vem de lancamentos.css (.tabela-cartoes).
+   Colunas: 1 nome (+ selo "padrão"), 2 tipo, 3 orçamento do mês, 4 ações */
+.categorias-cartoes tbody tr {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'nome tipo'
+    'orcamento orcamento'
+    'acoes acoes';
+  grid-template-rows: auto auto 1fr; /* botões sempre no pé do cartão */
+}
+
+/* Nome na serifada, com uma bolinha colorida (terracota = despesa, verde = receita) */
+.categorias-cartoes td:nth-child(1) {
+  grid-area: nome; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0;
+  font-family: var(--heading); font-weight: 800; font-variation-settings: 'SOFT' 100;
+  font-size: 21px; line-height: 1.2; overflow-wrap: anywhere;
+}
+.categorias-cartoes td:nth-child(1)::before {
+  content: ''; flex: none; width: 30px; height: 30px; margin-right: 12px; border-radius: 50%;
+  background: #d9824a;
+}
+.categorias-cartoes tr:has(td.positivo) td:nth-child(1)::before { background: #93a36f; }
+.categorias-cartoes td:nth-child(1) .selo { font-family: var(--sans); }
+
+/* Tipo em selo pequeno */
+.categorias-cartoes td:nth-child(2) {
+  grid-area: tipo; align-self: start; font-size: 12px; font-weight: 700;
+  padding: 4px 12px; border-radius: var(--raio-pilula);
+}
+.categorias-cartoes td.negativo { background: var(--accent-bg); color: var(--accent-texto); }
+.categorias-cartoes td.positivo { background: var(--positivo-bg); color: #3e4a27; }
+
+.categorias-cartoes td:nth-child(3) { grid-area: orcamento; padding-top: 6px; }
+.categorias-cartoes td:nth-child(4) { grid-area: acoes; align-self: end; }
+.categorias-cartoes td:nth-child(4):empty { display: none; }

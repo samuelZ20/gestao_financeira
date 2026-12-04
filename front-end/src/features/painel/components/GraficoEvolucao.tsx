@@ -30,13 +30,13 @@ export default function GraficoEvolucao({ evolucao }: { evolucao: Evolucao }) {
     <div role="img" aria-label="Gráfico de receitas e despesas do período">
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={dados}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e6dacb" />
           <XAxis dataKey="rotulo" interval="preserveStartEnd" />
           <YAxis tickFormatter={(v) => abreviar(Number(v))} width={90} />
           <Tooltip formatter={(valor) => formatCurrency(Number(valor))} />
           <Legend />
-          <Bar dataKey="Receitas" fill="#2e7d6b" />
-          <Bar dataKey="Despesas" fill="#c0563f" />
+          <Bar dataKey="Receitas" fill="#8fa06a" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="Despesas" fill="#d9824a" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
