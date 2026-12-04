@@ -6,8 +6,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import Base
-from app.models import Categoria, Lancamento
+from app.models import Categoria, ContaPagar, Lancamento
 from app.modules.lancamentos.schemas import LancamentoEntrada
 
 MSG_GERADO_POR_CONTA = (
@@ -46,16 +45,9 @@ def _validar_categoria_do_tipo(categoria: Categoria, tipo: str) -> None:
 
 
 def gerado_por_conta(db: Session, lancamento_id: int) -> bool:
-    """RN10: o lançamento foi criado ao pagar uma conta a pagar?
-
-    A tabela conta_pagar é da pessoa C. Enquanto o modelo dela não existir,
-    nenhum lançamento pode ter sido gerado por conta.
-    """
-    conta_pagar = Base.metadata.tables.get("conta_pagar")
-    if conta_pagar is None:
-        return False
+    """RN10: o lançamento foi criado ao pagar uma conta a pagar?"""
     achou = db.scalar(
-        select(conta_pagar.c.id).where(conta_pagar.c.lancamento_id == lancamento_id)
+        select(ContaPagar.id).where(ContaPagar.lancamento_id == lancamento_id)
     )
     return achou is not None
 
@@ -72,13 +64,33 @@ def _buscar_do_usuario(db: Session, usuario_id: int, lancamento_id: int) -> Lanc
     return lancamento
 
 
-def registrar(db: Session, usuario_id: int, dados: LancamentoEntrada) -> Lancamento:
-    """RF010: registra uma receita ou despesa."""
+def _adicionar(db: Session, usuario_id: int, dados: LancamentoEntrada) -> Lancamento:
+    """Valida (RN02) e adiciona o lançamento à sessão, sem confirmar a transação."""
     categoria = _buscar_categoria(db, usuario_id, dados.categoria_id)
     _validar_categoria_do_tipo(categoria, dados.tipo)
 
     lancamento = Lancamento(usuario_id=usuario_id, **dados.model_dump())
     db.add(lancamento)
+    db.flush()  # gera o id do lançamento, mas ainda dá para desfazer
+    return lancamento
+
+
+def _atualizar(
+    db: Session, usuario_id: int, lancamento: Lancamento, dados: LancamentoEntrada
+) -> Lancamento:
+    """Valida (RN02) e copia os novos dados para o lançamento, sem confirmar."""
+    categoria = _buscar_categoria(db, usuario_id, dados.categoria_id)
+    _validar_categoria_do_tipo(categoria, dados.tipo)
+
+    for campo, valor in dados.model_dump().items():
+        setattr(lancamento, campo, valor)
+    db.flush()
+    return lancamento
+
+
+def registrar(db: Session, usuario_id: int, dados: LancamentoEntrada) -> Lancamento:
+    """RF010: registra uma receita ou despesa."""
+    lancamento = _adicionar(db, usuario_id, dados)
     db.commit()
     db.refresh(lancamento)
     return lancamento
@@ -95,7 +107,18 @@ def consultar_mes(
     """RF011: lista os lançamentos do mês (mais recente primeiro) e o saldo."""
     inicio = date(ano, mes, 1)
     fim = date(ano, mes, monthrange(ano, mes)[1])
+    return consultar_periodo(db, usuario_id, inicio, fim, tipo, categoria_id)
 
+
+def consultar_periodo(
+    db: Session,
+    usuario_id: int,
+    inicio: date,
+    fim: date,
+    tipo: str | None = None,
+    categoria_id: int | None = None,
+) -> tuple[list[Lancamento], Decimal]:
+    """RF011: lançamentos do período (as duas datas entram), mais recente primeiro, e o saldo."""
     consulta = select(Lancamento).where(
         Lancamento.usuario_id == usuario_id,
         Lancamento.data >= inicio,
@@ -122,11 +145,7 @@ def alterar(
     if gerado_por_conta(db, lancamento.id):
         raise RegraDeNegocioError(MSG_GERADO_POR_CONTA, 409)  # RN10
 
-    categoria = _buscar_categoria(db, usuario_id, dados.categoria_id)
-    _validar_categoria_do_tipo(categoria, dados.tipo)
-
-    for campo, valor in dados.model_dump().items():
-        setattr(lancamento, campo, valor)
+    _atualizar(db, usuario_id, lancamento, dados)
     db.commit()
     db.refresh(lancamento)
     return lancamento
@@ -140,3 +159,44 @@ def excluir(db: Session, usuario_id: int, lancamento_id: int) -> None:
 
     db.delete(lancamento)
     db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Funções para o módulo de Contas a pagar (RF014 a RF018, tarefa #29).
+#
+# A conta paga e o lançamento dela precisam mudar na MESMA transação (RN10):
+# ou os dois ficam salvos, ou nenhum. Por isso estas funções NÃO fazem commit.
+# Quem chama (o service de contas) altera a conta e chama db.commit() uma vez.
+# Também NÃO bloqueiam o lançamento gerado por conta: é justamente a conta
+# a pagar quem tem o direito de mexer nele.
+# ---------------------------------------------------------------------------
+
+
+def criar_por_conta(db: Session, usuario_id: int, dados: LancamentoEntrada) -> Lancamento:
+    """RF018 / RN06: cria a despesa da conta que acabou de ser paga.
+
+    Depois de chamar, a conta guarda `lancamento_id` e vira "paga" no mesmo
+    UPDATE (o banco exige os dois juntos) e só então o service de contas
+    faz o commit.
+    """
+    return _adicionar(db, usuario_id, dados)
+
+
+def alterar_por_conta(
+    db: Session, usuario_id: int, lancamento_id: int, dados: LancamentoEntrada
+) -> Lancamento:
+    """RF016 / RN10: atualiza o lançamento de uma conta paga que foi editada."""
+    lancamento = _buscar_do_usuario(db, usuario_id, lancamento_id)
+    return _atualizar(db, usuario_id, lancamento, dados)
+
+
+def excluir_por_conta(db: Session, usuario_id: int, lancamento_id: int) -> None:
+    """RF017 e RF018 ("marcar como aberta"): apaga o lançamento de uma conta.
+
+    Ordem importante: antes de chamar, a conta precisa ter deixado de apontar
+    para o lançamento (apagada, ou com status "pendente" e `lancamento_id`
+    nulo no mesmo UPDATE). Senão o banco recusa por causa da chave estrangeira.
+    """
+    lancamento = _buscar_do_usuario(db, usuario_id, lancamento_id)
+    db.delete(lancamento)
+    db.flush()

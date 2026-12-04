@@ -10,8 +10,8 @@ import type {
 
 export async function listarLancamentos(filtros: FiltrosExtrato): Promise<Extrato> {
   const params: Record<string, string | number> = {
-    ano: filtros.ano,
-    mes: filtros.mes,
+    inicio: filtros.inicio,
+    fim: filtros.fim,
   }
   if (filtros.tipo) params.tipo = filtros.tipo
   if (filtros.categoria_id) params.categoria_id = filtros.categoria_id

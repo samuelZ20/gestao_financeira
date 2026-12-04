@@ -1,6 +1,8 @@
-// I_Extrato (RF011, RF012, RF013): lista os lançamentos do mês.
+// I_Extrato (RF011, RF012, RF013): lista os lançamentos do período escolhido.
 import { useEffect, useState } from 'react'
 import { formatCurrency, formatDate } from '../shared/utils/formatters'
+import FiltroPeriodo from '../features/painel/components/FiltroPeriodo'
+import { mesAtual, periodoValido } from '../features/painel/periodo'
 import ConfirmacaoExclusao from '../features/lancamentos/components/ConfirmacaoExclusao'
 import NovoLancamentoModal from '../features/lancamentos/components/NovoLancamentoModal'
 import { useExtrato } from '../features/lancamentos/hooks/useExtrato'
@@ -15,13 +17,8 @@ import '../features/lancamentos/lancamentos.css'
 const MSG_GERADO_POR_CONTA =
   'Este lançamento foi gerado por uma conta a pagar. Altere pela tela de Contas a pagar.'
 
-function mesAtual(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
-
 export default function Extrato() {
-  const [mes, setMes] = useState(mesAtual()) // formato "AAAA-MM"
+  const [periodo, setPeriodo] = useState(mesAtual()) // mesmo filtro do Dashboard
   const [tipo, setTipo] = useState<FiltrosExtrato['tipo']>('')
   const [categoriaId, setCategoriaId] = useState<number | ''>('')
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -31,13 +28,10 @@ export default function Extrato() {
   const [excluindo, setExcluindo] = useState<Lancamento | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null)
 
-  const [ano, numeroMes] = mes.split('-').map(Number)
-  const { extrato, carregando, erro, recarregar } = useExtrato({
-    ano,
-    mes: numeroMes,
-    tipo,
-    categoria_id: categoriaId,
-  })
+  const { extrato, carregando, erro, recarregar } = useExtrato(
+    { inicio: periodo.inicio, fim: periodo.fim, tipo, categoria_id: categoriaId },
+    periodoValido(periodo),
+  )
 
   useEffect(() => {
     listarCategorias().then(setCategorias).catch(() => setCategorias([]))
@@ -100,11 +94,9 @@ export default function Extrato() {
         </p>
       )}
 
+      <FiltroPeriodo periodo={periodo} onChange={setPeriodo} />
+
       <section className="filtros">
-        <label>
-          Mês
-          <input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} />
-        </label>
         <label>
           Tipo
           <select value={tipo} onChange={(e) => setTipo(e.target.value as FiltrosExtrato['tipo'])}>
