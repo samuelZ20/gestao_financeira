@@ -1,23 +1,29 @@
 /* Orçamento (RF019 e RF020): barras de uso nas telas de Categorias e Dashboard */
-.orcamento-uso { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
-.orcamento-uso small { font-size: 12px; }
+.orcamento-uso { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.orcamento-uso small { font-size: 13px; color: var(--text); }
 
-.orcamento-barra { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
-.orcamento-barra span { display: block; height: 100%; border-radius: 4px; }
-.barra-ok { background: #1e8e3e; }
-.barra-atencao { background: #e67e22; }
-.barra-ultrapassado { background: #c0392b; }
+/* Barra arredondada que cresce da esquerda ao aparecer */
+.orcamento-barra { height: 10px; border-radius: var(--raio-pilula); background: var(--trilha); overflow: hidden; }
+.orcamento-barra span {
+  display: block; height: 100%; border-radius: var(--raio-pilula);
+  transform-origin: left center;
+  animation: crescer 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.15s backwards;
+}
+.barra-ok { background: #8fa06a; }
+.barra-atencao { background: #e08a3c; }
+.barra-ultrapassado { background: var(--negativo); }
 
 /* RN28: alertas na própria tela */
-.orcamento-alerta { font-weight: 600; }
-.alerta-atencao { color: #b35900; }
-.alerta-ultrapassado { color: #c0392b; }
+.orcamento-alerta { font-weight: 700; }
+.alerta-atencao { color: #8a4a12; }
+.alerta-ultrapassado { color: var(--negativo); }
 
-.sem-limite { font-size: 13px; opacity: 0.6; }
+.sem-limite { font-size: 13px; color: var(--text); opacity: 0.75; }
 
 /* Dashboard: lista de categorias com barra */
-.orcamento-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.orcamento-item { display: flex; flex-direction: column; gap: 6px; }
+.orcamento-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 28px; margin-bottom: 8px; }
+.orcamento-item { display: flex; flex-direction: column; gap: 8px; }
+.orcamento-item > strong { color: var(--text-h); font-size: 15px; }
 
 /* Formulário de limite: mês e ano lado a lado */
 .orcamento-periodo { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }

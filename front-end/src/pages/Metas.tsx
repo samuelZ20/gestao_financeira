@@ -82,7 +82,10 @@ export default function Metas() {
   return (
     <main className="extrato">
       <header className="extrato-topo">
-        <h1>Metas</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Guardar com propósito</p>
+          <h1>Metas</h1>
+        </div>
         <button type="button" onClick={abrirNovo}>
           + Novo desejo
         </button>

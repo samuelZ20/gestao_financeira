@@ -132,7 +132,10 @@ export default function ContasAPagar() {
   return (
     <main className="extrato">
       <header className="extrato-topo">
-        <h1>Contas a pagar</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Compromissos do mês</p>
+          <h1>Contas a pagar</h1>
+        </div>
         <button type="button" onClick={abrirNova}>
           + Nova conta
         </button>
@@ -162,7 +165,8 @@ export default function ContasAPagar() {
             </span>
           </p>
 
-          <table className="tabela">
+          {/* A tabela continua (acessível e usada nos testes); o CSS mostra cada linha como cartão */}
+          <table className="tabela tabela-cartoes contas-cartoes">
             <thead>
               <tr>
                 <th>Vencimento</th>
