@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.models import Categoria, ContaPagar
 from app.modules.contas.schemas import ContaEntrada
+from app.modules.lancamentos import service as lancamentos_service
+from app.modules.lancamentos.schemas import LancamentoEntrada
 from app.modules.lancamentos.service import RegraDeNegocioError
 
 
@@ -25,46 +27,64 @@ def _buscar_categoria_despesa(db: Session, usuario_id: int, categoria_id: int) -
     return categoria
 
 
+def _buscar_do_usuario(db: Session, usuario_id: int, conta_id: int) -> ContaPagar:
+    """RN18: só enxerga conta do próprio usuário.
+
+    Trava a linha até o commit (FOR UPDATE). Assim, dois cliques seguidos
+    em "Marcar como paga" não criam dois lançamentos (RN26).
+    """
+    conta = db.scalar(
+        select(ContaPagar)
+        .where(ContaPagar.id == conta_id, ContaPagar.usuario_id == usuario_id)
+        .with_for_update()
+    )
+    if conta is None:
+        raise RegraDeNegocioError("Conta não encontrada.", 404)
+    return conta
+
+
+def _status_em_aberto(conta: ContaPagar) -> str:
+    """RN05: conta não paga é atrasada se já venceu, senão pendente."""
+    return "atrasada" if conta.vencimento < date.today() else "pendente"
+
+
+def _pagar(db: Session, usuario_id: int, conta: ContaPagar) -> None:
+    """RF018: cria a despesa da conta e liga os dois, sem fazer commit (RN06).
+
+    Quem chama faz um único commit: ou a conta e o lançamento ficam salvos
+    juntos, ou nenhum dos dois (NF005).
+    """
+    if conta.status == "paga":  # RN26: uma conta gera um único lançamento
+        raise RegraDeNegocioError("Esta conta já foi paga.", 409)
+
+    lancamento = lancamentos_service.criar_por_conta(
+        db,
+        usuario_id,
+        LancamentoEntrada(
+            tipo="despesa",
+            descricao=conta.descricao,
+            valor=conta.valor,
+            data=date.today(),  # a despesa entra no dia do pagamento
+            categoria_id=conta.categoria_id,
+        ),
+    )
+    # O banco exige status "paga" e lancamento_id preenchidos juntos
+    conta.lancamento_id = lancamento.id
+    conta.status = "paga"
+
+
+def _salvar(db: Session, conta: ContaPagar) -> ContaPagar:
+    """Confirma a transação e devolve a conta atualizada."""
+    db.commit()
+    db.refresh(conta)
+    return conta
+
+
 def cadastrar(db: Session, usuario_id: int, dados: ContaEntrada) -> ContaPagar:
-    """RF014: cria a conta como pendente. A opção "já foi paga" usa o RF018."""
+    """RF014: cria a conta. Com "já foi paga", também gera a despesa (RF018)."""
     _buscar_categoria_despesa(db, usuario_id, dados.categoria_id)
 
     conta = ContaPagar(
         usuario_id=usuario_id,
         descricao=dados.descricao,
         valor=dados.valor,
-        vencimento=dados.vencimento,
-        categoria_id=dados.categoria_id,
-        status="pendente",
-    )
-    db.add(conta)
-    db.commit()
-    db.refresh(conta)
-    return conta
-
-def _marcar_atrasadas(db: Session, usuario_id: int) -> None:
-    """RN05: conta pendente com vencimento antes de hoje passa a atrasada."""
-    db.execute(
-        update(ContaPagar)
-        .where(
-            ContaPagar.usuario_id == usuario_id,
-            ContaPagar.status == "pendente",
-            ContaPagar.vencimento < date.today(),
-        )
-        .values(status="atrasada")
-    )
-    db.commit()
-
-
-def listar(db: Session, usuario_id: int, status: str | None = None) -> list[ContaPagar]:
-    """RF015: lista as contas do usuário (RN18), da que vence primeiro à última.
-
-    Antes de listar, atualiza as atrasadas (RN05). Se o status vier,
-    traz só as contas daquele status.
-    """
-    _marcar_atrasadas(db, usuario_id)
-
-    consulta = select(ContaPagar).where(ContaPagar.usuario_id == usuario_id)
-    if status:
-        consulta = consulta.where(ContaPagar.status == status)
-    return list(db.scalars(consulta.order_by(ContaPagar.vencimento, ContaPagar.id)))
