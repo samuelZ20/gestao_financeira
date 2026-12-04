@@ -9,6 +9,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 URL = "http://localhost:5173"  # front-end (o que o usuário vê)
 API = "http://localhost:8000"  # back-end (usado só para preparar dados)
 SENHA = "12345678"
+TEMPO_TELA = 15  # segundos esperando a tela; a 1ª carga do npm run dev pode ser lenta
 
 
 # ---------- Preparar dados pela API (o "Arrange") ----------
@@ -32,13 +33,13 @@ def token_de(usuario):
 
 
 def esperar(driver, xpath):
-    """Espera até 5 segundos o elemento aparecer na tela e devolve ele."""
-    return WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.XPATH, xpath)))
+    """Espera até TEMPO_TELA segundos o elemento aparecer na tela e devolve ele."""
+    return WebDriverWait(driver, TEMPO_TELA).until(EC.visibility_of_element_located((By.XPATH, xpath)))
 
 
 def esperar_endereco(driver, trecho):
-    """Espera até 5 segundos o endereço da página conter o trecho (ex.: "/extrato")."""
-    WebDriverWait(driver, 5).until(EC.url_contains(trecho))
+    """Espera até TEMPO_TELA segundos o endereço da página conter o trecho (ex.: "/extrato")."""
+    WebDriverWait(driver, TEMPO_TELA).until(EC.url_contains(trecho))
 
 
 def clicar_botao(driver, texto):
