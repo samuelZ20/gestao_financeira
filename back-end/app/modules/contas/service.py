@@ -1,5 +1,7 @@
 """Regras de negócio das contas a pagar (RF014 a RF018)."""
-from sqlalchemy import select
+from datetime import date
+
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import Categoria, ContaPagar
@@ -39,3 +41,30 @@ def cadastrar(db: Session, usuario_id: int, dados: ContaEntrada) -> ContaPagar:
     db.commit()
     db.refresh(conta)
     return conta
+
+def _marcar_atrasadas(db: Session, usuario_id: int) -> None:
+    """RN05: conta pendente com vencimento antes de hoje passa a atrasada."""
+    db.execute(
+        update(ContaPagar)
+        .where(
+            ContaPagar.usuario_id == usuario_id,
+            ContaPagar.status == "pendente",
+            ContaPagar.vencimento < date.today(),
+        )
+        .values(status="atrasada")
+    )
+    db.commit()
+
+
+def listar(db: Session, usuario_id: int, status: str | None = None) -> list[ContaPagar]:
+    """RF015: lista as contas do usuário (RN18), da que vence primeiro à última.
+
+    Antes de listar, atualiza as atrasadas (RN05). Se o status vier,
+    traz só as contas daquele status.
+    """
+    _marcar_atrasadas(db, usuario_id)
+
+    consulta = select(ContaPagar).where(ContaPagar.usuario_id == usuario_id)
+    if status:
+        consulta = consulta.where(ContaPagar.status == status)
+    return list(db.scalars(consulta.order_by(ContaPagar.vencimento, ContaPagar.id)))
