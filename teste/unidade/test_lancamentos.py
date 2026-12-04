@@ -88,6 +88,23 @@ def test_mes_sem_lancamentos_volta_lista_vazia(client):
     assert r["itens"] == [] and r["saldo_periodo"] == "0"
 
 
+def test_consulta_por_intervalo_de_datas_inclui_as_duas_pontas(client):
+    novo(client, data="2026-10-09", descricao="Antes")
+    novo(client, data="2026-10-10", descricao="Primeiro dia")
+    novo(client, data="2026-11-05", descricao="Meio")
+    novo(client, data="2026-11-12", descricao="Ultimo dia")
+    novo(client, data="2026-11-13", descricao="Depois")
+    periodo = {"inicio": "2026-10-10", "fim": "2026-11-12"}
+    itens = client.get("/lancamentos", params=periodo).json()["itens"]
+    assert [i["descricao"] for i in itens] == ["Ultimo dia", "Meio", "Primeiro dia"]
+
+
+def test_intervalo_invertido_ou_incompleto_e_recusado(client):
+    invertido = {"inicio": "2026-12-31", "fim": "2026-12-01"}
+    assert client.get("/lancamentos", params=invertido).status_code == 422
+    assert client.get("/lancamentos", params={"inicio": "2026-12-01"}).status_code == 422
+
+
 # ---------- RN18: isolamento entre usuários ----------
 def test_rn18_nao_lista_nem_altera_nem_exclui_de_outro_usuario(client, db):
     db.add(Lancamento(usuario_id=2, categoria_id=4, tipo="despesa", valor=10,

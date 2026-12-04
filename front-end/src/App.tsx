@@ -7,6 +7,7 @@ import EmConstrucao from './pages/EmConstrucao'
 import Extrato from './pages/Extrato'
 import Login from './pages/Login'
 import Perfil from './pages/Perfil'
+import Dashboard from './pages/Dashboard'
 
 export default function App() {
   return (
@@ -24,7 +25,7 @@ export default function App() {
           </RotaProtegida>
         }
       >
-        <Route path="/painel" element={<EmConstrucao titulo="Dashboard" />} />
+        <Route path="/painel" element={<Dashboard />} />
         <Route path="/extrato" element={<Extrato />} />
         <Route path="/contas" element={<EmConstrucao titulo="Contas a pagar" />} />
         <Route path="/categorias" element={<Categorias />} />

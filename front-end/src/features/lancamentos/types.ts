@@ -31,8 +31,8 @@ export interface LancamentoForm {
 }
 
 export interface FiltrosExtrato {
-  ano: number
-  mes: number
+  inicio: string // "AAAA-MM-DD", as duas datas entram
+  fim: string
   tipo: Tipo | ''
   categoria_id: number | ''
 }
