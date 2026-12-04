@@ -5,7 +5,7 @@ import type { Categoria } from '../../categorias/types'
 import { lerErroDaApi } from '../../lancamentos/services/erros'
 import { mensagemComAlerta } from '../../orcamento/alertas'
 import { alterarConta, cadastrarConta } from '../services/contasService'
-import type { Conta } from '../types'
+import { avisoProximaRecorrente, type Conta } from '../types'
 
 interface Props {
   conta: Conta | null // null = nova; preenchida = edição
@@ -23,11 +23,19 @@ interface Campos {
   vencimento: string
   categoria_id: string
   ja_foi_paga: boolean
+  recorrente: boolean
 }
 
 function camposIniciais(c: Conta | null): Campos {
   if (!c) {
-    return { descricao: '', valor: '', vencimento: '', categoria_id: '', ja_foi_paga: false }
+    return {
+      descricao: '',
+      valor: '',
+      vencimento: '',
+      categoria_id: '',
+      ja_foi_paga: false,
+      recorrente: false,
+    }
   }
   return {
     descricao: c.descricao,
@@ -35,6 +43,7 @@ function camposIniciais(c: Conta | null): Campos {
     vencimento: c.vencimento,
     categoria_id: String(c.categoria_id),
     ja_foi_paga: false,
+    recorrente: c.recorrente,
   }
 }
 
@@ -81,6 +90,7 @@ export default function FormularioConta({ conta, onSalvo, onCancelar }: Props) {
       valor: valorNumero,
       vencimento: form.vencimento,
       categoria_id: Number(form.categoria_id),
+      recorrente: form.recorrente,
     }
     setSalvando(true)
     try {
@@ -91,12 +101,12 @@ export default function FormularioConta({ conta, onSalvo, onCancelar }: Props) {
         await cadastrarConta({ ...dados, ja_foi_paga: form.ja_foi_paga })
         if (form.ja_foi_paga) {
           // IS_ContaPaga + alerta do orçamento, se a categoria chegou a 90% (RF020)
-          onSalvo(
-            await mensagemComAlerta(
-              'Conta cadastrada como paga. A despesa foi registrada no extrato.',
-              dados.categoria_id,
-            ),
+          const texto = await mensagemComAlerta(
+            'Conta cadastrada como paga. A despesa foi registrada no extrato.',
+            dados.categoria_id,
           )
+          // RN30: a recorrente paga já gera a do mês seguinte
+          onSalvo(form.recorrente ? texto + avisoProximaRecorrente(dados.vencimento) : texto)
         } else {
           onSalvo('Conta cadastrada.')
         }
@@ -180,6 +190,16 @@ export default function FormularioConta({ conta, onSalvo, onCancelar }: Props) {
             <span>Esta conta já foi paga</span>
           </label>
         )}
+
+        {/* RN30: a conta "reinicia" todo mês depois de paga */}
+        <label className="campo-marcar">
+          <input
+            type="checkbox"
+            checked={form.recorrente}
+            onChange={(e) => setForm({ ...form, recorrente: e.target.checked })}
+          />
+          <span>Repetir todo mês</span>
+        </label>
 
         {erros.geral && <p className="erro">{erros.geral}</p>}
 

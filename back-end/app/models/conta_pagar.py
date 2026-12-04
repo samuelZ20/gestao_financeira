@@ -1,7 +1,15 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    Numeric,
+    String,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -33,3 +41,7 @@ class ContaPagar(Base):
     vencimento: Mapped[date]
     status: Mapped[str] = mapped_column(String(8), server_default="pendente")
     lancamento_id: Mapped[int | None] = mapped_column(ForeignKey("lancamento.id"))
+    # RN30: conta que se repete todo mês. As que já existiam viram "não recorrente".
+    recorrente: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
