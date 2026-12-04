@@ -1,43 +1,167 @@
-.extrato { padding: 24px; text-align: left; width: 100%; max-width: 960px; margin: 0 auto; box-sizing: border-box; }
-.extrato-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.extrato-topo h1 { margin: 0; font-size: 32px; }
-
-.extrato button, .modal button {
-  font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+/* Visual base das telas internas (página, botões, filtros, tabela, avisos e modal).
+   Usado por Extrato, Contas a pagar, Categorias, Metas e Perfil. Cores em src/index.css. */
+.extrato {
+  padding: 40px 32px 56px; text-align: left; width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box;
+  animation: surgir 0.35s ease-out backwards;
 }
-.extrato button.secundario, .modal button.secundario { background: transparent; color: var(--text-h); border-color: var(--border); }
-.extrato button.perigo, .modal button.perigo { background: #c0392b; border-color: #c0392b; color: #fff; }
+.extrato-topo { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 720px) {
+  .extrato { padding: 28px 16px 40px; }
+}
+
+/* ---------- Botões em pílula ---------- */
+.extrato button, .modal button {
+  font: inherit; font-size: 15px; font-weight: 700; padding: 10px 20px;
+  border-radius: var(--raio-pilula); cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.extrato button:hover:not(:disabled), .modal button:hover:not(:disabled) {
+  background: var(--accent-hover); border-color: var(--accent-hover);
+}
+.extrato button:active:not(:disabled), .modal button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.extrato-topo > button { padding: 12px 24px; box-shadow: 0 6px 14px -8px rgba(200, 112, 58, 0.8); }
+
+/* Secundário: claro, com borda */
+.extrato button.secundario, .modal button.secundario {
+  background: var(--surface); color: var(--text-h); border-color: var(--border);
+}
+.extrato button.secundario:hover:not(:disabled), .modal button.secundario:hover:not(:disabled) {
+  background: var(--trilha); border-color: var(--border);
+}
+/* Perigo: suave na lista, forte na confirmação do modal */
+.extrato button.perigo { background: transparent; color: var(--negativo); border-color: transparent; }
+.extrato button.perigo:hover:not(:disabled) { background: var(--negativo-bg); border-color: var(--negativo-bg); }
+.modal button.perigo { background: var(--negativo); border-color: var(--negativo); color: #fff; }
+.modal button.perigo:hover:not(:disabled) { background: #8f3324; border-color: #8f3324; }
 .extrato button:disabled, .modal button:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* ---------- Filtros e campos ---------- */
 .filtros { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
-.filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-.filtros input, .filtros select, .modal input, .modal select {
-  font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--bg); color: var(--text-h);
+.filtros label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+.filtros input, .filtros select, .modal input:not([type='checkbox']), .modal select {
+  font: inherit; font-size: 15px; padding: 11px 18px; border-radius: var(--raio-pilula);
+  border: 1px solid var(--border); background: var(--campo-bg); color: var(--text-h);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filtros select { min-width: 170px; cursor: pointer; }
+.filtros input:focus, .filtros select:focus, .modal input:focus, .modal select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
-.resumo { margin: 8px 0 16px; }
+.resumo { margin: 8px 0 16px; font-size: 15px; }
+.resumo strong { font-size: 17px; }
 .vazio { padding: 32px 0; text-align: center; }
 
-.tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
-.tabela th, .tabela td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+/* ---------- Tabela dentro de um cartão (Extrato) ---------- */
+.tabela {
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--raio);
+  box-shadow: var(--shadow); padding: 8px 12px; box-sizing: border-box;
+  animation: surgir 0.35s ease-out 0.1s backwards;
+}
+.tabela th, .tabela td { padding: 14px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.tabela tbody tr:last-child td { border-bottom: none; }
+.tabela th {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text);
+}
+.tabela td { color: var(--text-h); }
+.tabela tbody tr { transition: background-color 0.2s; }
+.tabela tbody tr:hover { background: rgba(244, 233, 216, 0.55); }
 .tabela .direita { text-align: right; white-space: nowrap; }
-.acoes-linha { display: flex; gap: 8px; }
-.positivo { color: #1e8e3e; }
-.negativo { color: #c0392b; }
-.selo { margin-left: 8px; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--accent-bg); color: var(--accent); }
+.tabela td.direita { font-weight: 700; }
+.acoes-linha { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabela .acoes-linha button { padding: 7px 14px; font-size: 14px; }
 
-.aviso { padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
-.aviso-ok { background: rgba(30, 142, 62, 0.12); color: #1e8e3e; }
-.aviso-erro { background: rgba(192, 57, 43, 0.12); color: #c0392b; }
+.positivo { color: var(--positivo); }
+.negativo { color: var(--negativo); }
+.tabela td.positivo { color: var(--positivo); }
+.tabela td.negativo { color: var(--text-h); }
 
-.modal-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-.modal { background: var(--bg); color: var(--text); border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; text-align: left; box-shadow: var(--shadow); }
-.modal h2 { margin: 0; }
-.campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-.campo .erro, .modal .erro { color: #c0392b; font-size: 13px; }
-.alternar { display: flex; gap: 8px; }
-.alternar button { flex: 1; background: transparent; color: var(--text-h); border-color: var(--border); }
-.alternar button.ativo { background: var(--accent); color: #fff; border-color: var(--accent); }
-.acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+/* Selo "conta paga" / "padrão" (o texto não muda de caixa: os testes leem o texto) */
+.selo {
+  margin-left: 8px; font-size: 12px; font-weight: 700; padding: 3px 10px;
+  border-radius: var(--raio-pilula); background: var(--accent-bg); color: var(--accent-texto);
+  white-space: nowrap;
+}
+/* Categoria do Extrato em selo verde */
+.selo-categoria {
+  display: inline-block; font-size: 13px; font-weight: 600; padding: 4px 12px;
+  border-radius: var(--raio-pilula); background: var(--positivo-bg); color: #3e4a27;
+}
+
+/* ---------- Tabela mostrada como grade de cartões (Contas a pagar e Categorias) ----------
+   A marcação continua <table>/<tr>/<td>; só o CSS muda a forma de mostrar. */
+.tabela.tabela-cartoes {
+  display: block; background: transparent; border: none; box-shadow: none; padding: 0; animation: none;
+}
+/* Cabeçalho escondido só da vista (os leitores de tela continuam lendo) */
+.tabela-cartoes thead {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.tabela-cartoes tbody {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 8px;
+}
+.tabela-cartoes tbody tr {
+  display: grid; align-items: center; gap: 10px 12px;
+  padding: 24px; border: 1px solid var(--border); border-radius: var(--raio);
+  background: var(--surface); box-shadow: var(--shadow);
+  animation: surgir 0.35s ease-out backwards;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.tabela-cartoes tbody tr:hover { background: var(--surface); transform: translateY(-3px); box-shadow: var(--shadow-alta); }
+.tabela.tabela-cartoes td { padding: 0; border: none; }
+.tabela-cartoes .acoes-linha { padding-top: 8px; }
+
+/* Cartões escalonados: cada um entra um pouco depois do anterior */
+.tabela-cartoes tbody tr:nth-child(2) { animation-delay: 50ms; }
+.tabela-cartoes tbody tr:nth-child(3) { animation-delay: 100ms; }
+.tabela-cartoes tbody tr:nth-child(4) { animation-delay: 150ms; }
+.tabela-cartoes tbody tr:nth-child(5) { animation-delay: 200ms; }
+.tabela-cartoes tbody tr:nth-child(6) { animation-delay: 250ms; }
+.tabela-cartoes tbody tr:nth-child(n + 7) { animation-delay: 300ms; }
+
+/* ---------- Avisos ---------- */
+.aviso {
+  padding: 12px 18px; border-radius: 16px; margin: 16px 0; font-size: 15px; font-weight: 500;
+  animation: surgir 0.3s ease-out backwards;
+}
+.aviso-ok { background: var(--positivo-bg); color: #3e4a27; }
+.aviso-erro { background: var(--negativo-bg); color: var(--negativo); }
+
+/* ---------- Modal ---------- */
+.modal-fundo {
+  position: fixed; inset: 0; background: rgba(60, 40, 24, 0.38); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10;
+  animation: aparecer 0.2s ease-out backwards;
+}
+.modal {
+  background: var(--surface); color: var(--text); border-radius: 28px; padding: 32px;
+  width: 100%; max-width: 460px; max-height: calc(100svh - 32px); overflow-y: auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 16px; text-align: left;
+  box-shadow: 0 24px 60px -20px rgba(60, 30, 10, 0.45);
+  animation: modal-entrar 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.modal h2 { margin: 0 0 4px; font-size: 28px; }
+.campo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.campo > span { font-size: 13px; font-weight: 600; color: var(--text); }
+.campo .erro, .modal .erro { color: var(--negativo); font-size: 13px; font-weight: 500; }
+
+/* Despesa / Receita: grupo de botões em pílula */
+.alternar {
+  display: flex; gap: 4px; padding: 4px; border-radius: var(--raio-pilula); background: var(--trilha);
+}
+.alternar button,
+.modal .alternar button {
+  flex: 1; background: transparent; color: var(--text); border-color: transparent;
+}
+.modal .alternar button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.5); border-color: transparent; }
+.alternar button.ativo,
+.modal .alternar button.ativo,
+.modal .alternar button.ativo:hover:not(:disabled) {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+
+.acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.modal .acoes button { flex: 1; padding: 13px 20px; }
+.modal .acoes button[type='submit'] { flex: 1.6; }

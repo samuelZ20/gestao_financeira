@@ -1,68 +1,122 @@
-/* Visual das telas de acesso (Login e Cadastro), no mesmo estilo dos modais internos.
-   Cores vêm de src/index.css, então seguem o tema claro/escuro. */
+/* Login e Cadastro (docs/prototipo/login.jpg e cadastro.jpg): tela dividida,
+   painel marrom à esquerda (PainelAcesso.tsx) e formulário à direita. Cores em src/index.css. */
 .acesso {
-  /* index.css não tem variável de vermelho: mesmo tom dos erros de lancamentos.css */
-  --erro: #c0392b;
+  --erro: var(--negativo);
 
-  /* Ocupa a altura que sobra no #root e centraliza o cartão nos dois sentidos */
   flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100svh;
+}
+
+/* ---------- Painel marrom com círculos decorativos ---------- */
+.acesso-painel {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  padding: 24px 16px;
-  box-sizing: border-box;
+  gap: 32px;
+  padding: 56px 64px;
+  background: var(--marrom);
+  color: #fff8f0;
+}
+/* Círculo grande, terracota escuro, no canto de cima */
+.acesso-painel::before {
+  content: ''; position: absolute; top: -180px; right: -140px; width: 480px; height: 480px;
+  border-radius: 50%; background: var(--marrom-claro);
+  animation: aparecer 0.6s ease-out backwards;
+}
+/* Círculo verde no canto de baixo */
+.acesso-painel::after {
+  content: ''; position: absolute; bottom: -120px; left: -110px; width: 280px; height: 280px;
+  border-radius: 50%; background: #4b5a34;
+  animation: aparecer 0.6s ease-out 0.1s backwards;
+}
+.acesso-marca {
+  position: absolute; top: 48px; left: 64px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--heading); font-weight: 800; font-variation-settings: 'SOFT' 100; font-size: 28px;
+}
+.acesso-marca::before { content: ''; width: 36px; height: 36px; border-radius: 50%; background: #f0a06c; }
+.acesso-frase {
+  position: relative; z-index: 1; max-width: 11ch;
+  font-family: var(--heading); font-weight: 800; font-variation-settings: 'SOFT' 100;
+  font-size: clamp(40px, 4.6vw, 64px); line-height: 1.08;
+  animation: surgir 0.4s ease-out 0.1s backwards;
 }
 
+/* ---------- Formulário ---------- */
 .acesso-cartao {
+  align-self: center;
+  justify-self: center;
   width: 100%;
-  max-width: 400px; /* em tela larga fica com 400px; em celular, encolhe */
+  max-width: 440px; /* em tela larga fica com 440px; em celular, encolhe */
   box-sizing: border-box;
-  padding: 32px 28px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
-  box-shadow: var(--shadow);
+  padding: 48px 32px;
   text-align: left;
+  animation: surgir 0.35s ease-out backwards;
 }
 
-.acesso-cartao h1 { font-size: 32px; letter-spacing: -0.5px; margin: 0; }
-.acesso-subtitulo { margin: 4px 0 24px; font-size: 15px; }
+.acesso-cartao h1 { font-size: 44px; margin: 0; }
+.acesso-subtitulo { margin: 8px 0 32px; font-size: 16px; color: var(--text); }
 
-.acesso-form { display: flex; flex-direction: column; gap: 16px; }
+.acesso-form { display: flex; flex-direction: column; gap: 20px; }
 
 /* Rótulo em cima, campo embaixo (o <input> continua dentro do <label>) */
-.acesso-campo { display: flex; flex-direction: column; gap: 4px; }
-.acesso-campo label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-h); }
+.acesso-campo { display: flex; flex-direction: column; gap: 6px; }
+.acesso-campo label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
 .acesso-campo input {
-  font: inherit; font-size: 15px; padding: 10px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--text-h);
+  font: inherit; font-size: 16px; font-weight: 400; padding: 14px 22px; border-radius: var(--raio-pilula);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-h);
   width: 100%; box-sizing: border-box; /* largura toda, contando borda e espaçamento */
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.acesso-campo input:focus { outline: 2px solid var(--accent-border); outline-offset: 1px; border-color: var(--accent); }
+.acesso-campo input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
 
 /* Checkbox ao lado do texto, alinhados no meio */
-.acesso-campo label.acesso-aceite { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
-.acesso-aceite input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.acesso-campo label.acesso-aceite { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; cursor: pointer; }
+.acesso-aceite input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--accent); }
 
-.acesso-erro { color: var(--erro); font-size: 13px; }
+.acesso-erro { color: var(--erro); font-size: 13px; font-weight: 500; }
 p.acesso-erro {
-  padding: 10px 14px; border-radius: 8px; font-size: 14px;
-  background: color-mix(in srgb, var(--erro) 12%, transparent);
+  padding: 12px 18px; border-radius: 16px; font-size: 14px;
+  background: var(--negativo-bg);
+  animation: surgir 0.3s ease-out backwards;
 }
 
 /* Aviso de sucesso vindo de outra tela (ex.: conta excluída, RF005) */
 .acesso-aviso {
-  margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px;
-  background: rgba(30, 142, 62, 0.12); color: #1e8e3e;
+  margin: 0 0 20px; padding: 12px 18px; border-radius: 16px; font-size: 14px; font-weight: 500;
+  background: var(--positivo-bg); color: #3e4a27;
 }
 
 .acesso-botao {
-  font: inherit; font-size: 16px; font-weight: 600; padding: 12px; border-radius: 8px; cursor: pointer;
-  width: 100%; border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+  font: inherit; font-size: 16px; font-weight: 700; padding: 15px; border-radius: var(--raio-pilula); cursor: pointer;
+  width: 100%; margin-top: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  box-shadow: 0 10px 20px -12px rgba(200, 112, 58, 0.9);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
 }
-.acesso-botao:hover { filter: brightness(1.08); }
-.acesso-botao:disabled { opacity: 0.55; cursor: wait; filter: none; }
+.acesso-botao:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.acesso-botao:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.acesso-botao:disabled { opacity: 0.6; cursor: wait; }
 
-.acesso-rodape { margin-top: 20px; text-align: center; font-size: 14px; }
-.acesso-rodape a { color: var(--accent); text-decoration: none; font-weight: 500; }
+/* "Não tem conta?" à esquerda, link à direita */
+.acesso-rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-top: 28px; font-size: 15px; color: var(--text);
+}
+.acesso-rodape a { color: var(--accent-texto); text-decoration: none; font-weight: 700; }
 .acesso-rodape a:hover { text-decoration: underline; }
+
+/* Celular: painel vira uma faixa em cima */
+@media (max-width: 860px) {
+  .acesso { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .acesso-painel { padding: 96px 24px 36px; }
+  .acesso-marca { top: 28px; left: 24px; font-size: 22px; }
+  .acesso-marca::before { width: 28px; height: 28px; }
+  .acesso-frase { font-size: 34px; max-width: 14ch; }
+  .acesso-painel::before { width: 300px; height: 300px; top: -140px; right: -100px; }
+  .acesso-painel::after { width: 160px; height: 160px; bottom: -80px; left: -60px; }
+  .acesso-cartao { padding: 32px 20px 48px; }
+}

@@ -82,7 +82,10 @@ export default function Extrato() {
   return (
     <main className="extrato">
       <header className="extrato-topo">
-        <h1>Extrato</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Movimentações</p>
+          <h1>Extrato</h1>
+        </div>
         <button type="button" onClick={abrirNovo}>
           + Nova transação
         </button>
@@ -154,7 +157,9 @@ export default function Extrato() {
                       {l.descricao}
                       {l.gerado_por_conta && <span className="selo">conta paga</span>}
                     </td>
-                    <td>{l.categoria.nome}</td>
+                    <td>
+                      <span className="selo-categoria">{l.categoria.nome}</span>
+                    </td>
                     <td className={l.tipo === 'receita' ? 'direita positivo' : 'direita negativo'}>
                       {l.tipo === 'receita' ? '+ ' : '− '}
                       {formatCurrency(l.valor)}

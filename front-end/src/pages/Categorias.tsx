@@ -13,6 +13,7 @@ import type { UsoOrcamento } from '../features/orcamento/types'
 // Reaproveita o visual do Extrato (tabela, filtros, modal, avisos)
 import '../features/lancamentos/lancamentos.css'
 import '../features/orcamento/orcamento.css'
+import '../features/categorias/categorias.css'
 
 export default function Categorias() {
   const [tipo, setTipo] = useState<Tipo | ''>('') // '' = Tudo
@@ -90,7 +91,10 @@ export default function Categorias() {
   return (
     <main className="extrato">
       <header className="extrato-topo">
-        <h1>Categorias</h1>
+        <div className="titulo-tela">
+          <p className="sobretitulo">Organização</p>
+          <h1>Categorias</h1>
+        </div>
         <button type="button" onClick={abrirNova}>
           + Nova categoria
         </button>
@@ -121,7 +125,8 @@ export default function Categorias() {
       )}
 
       {categorias.length > 0 && (
-        <table className="tabela">
+        // A tabela continua (acessível e usada nos testes); o CSS mostra cada linha como cartão
+        <table className="tabela tabela-cartoes categorias-cartoes">
           <thead>
             <tr>
               <th>Nome</th>
