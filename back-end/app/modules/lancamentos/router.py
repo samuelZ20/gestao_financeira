@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -40,9 +40,24 @@ def consultar_lancamentos(
     mes: int = Query(default_factory=lambda: date.today().month, ge=1, le=12),
     tipo: str | None = Query(default=None, pattern="^(receita|despesa)$"),
     categoria_id: int | None = None,
+    inicio: date | None = Query(default=None, description="Primeiro dia (AAAA-MM-DD)"),
+    fim: date | None = Query(default=None, description="Último dia (AAAA-MM-DD)"),
 ):
-    """RF011 - Consultar lançamentos do mês (padrão: mês corrente)."""
-    itens, saldo = service.consultar_mes(db, usuario_id, ano, mes, tipo, categoria_id)
+    """RF011 - Consultar lançamentos do período.
+
+    Com `inicio` e `fim`, lista esse intervalo (as duas datas entram); sem eles,
+    lista o mês de `ano`/`mes` (padrão: mês corrente).
+    """
+    if inicio is None and fim is None:
+        itens, saldo = service.consultar_mes(db, usuario_id, ano, mes, tipo, categoria_id)
+    else:
+        if inicio is None or fim is None:
+            raise HTTPException(422, "Informe a data inicial e a data final.")
+        if inicio > fim:
+            raise HTTPException(422, "A data inicial não pode ser maior que a data final.")
+        itens, saldo = service.consultar_periodo(
+            db, usuario_id, inicio, fim, tipo, categoria_id
+        )
     return ExtratoSaida(
         itens=[_saida(db, i) for i in itens],
         quantidade=len(itens),
