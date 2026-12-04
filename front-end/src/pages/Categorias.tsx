@@ -1,12 +1,18 @@
 // I_Categorias (RF007, RF008, RF009): lista as categorias do usuário.
+// RF019 e RF020: limite e uso do orçamento do mês em cada categoria de despesa.
 import { useEffect, useState } from 'react'
 import FormularioCategoria from '../features/categorias/components/FormularioCategoria'
 import { excluirCategoria, listarCategorias } from '../features/categorias/services/categoriasService'
 import type { Categoria, Tipo } from '../features/categorias/types'
 import ConfirmacaoExclusao from '../features/lancamentos/components/ConfirmacaoExclusao'
 import { lerErroDaApi } from '../features/lancamentos/services/erros'
+import BarraOrcamento from '../features/orcamento/components/BarraOrcamento'
+import FormularioLimite from '../features/orcamento/components/FormularioLimite'
+import { listarOrcamentos } from '../features/orcamento/services/orcamentoService'
+import type { UsoOrcamento } from '../features/orcamento/types'
 // Reaproveita o visual do Extrato (tabela, filtros, modal, avisos)
 import '../features/lancamentos/lancamentos.css'
+import '../features/orcamento/orcamento.css'
 
 export default function Categorias() {
   const [tipo, setTipo] = useState<Tipo | ''>('') // '' = Tudo
@@ -18,6 +24,9 @@ export default function Categorias() {
   const [abrirFormulario, setAbrirFormulario] = useState(false)
   const [excluindo, setExcluindo] = useState<Categoria | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null)
+  // RF019/RF020: uso do orçamento do mês, por categoria, e o formulário de limite
+  const [usos, setUsos] = useState<Record<number, UsoOrcamento>>({})
+  const [limiteDe, setLimiteDe] = useState<Categoria | null>(null)
 
   const [recarga, setRecarga] = useState(0) // aumentar o número = buscar de novo
 
@@ -25,10 +34,11 @@ export default function Categorias() {
   // Mesmo padrão do useExtrato: o estado só muda quando a resposta chega.
   useEffect(() => {
     let cancelado = false // evita mostrar a resposta de um filtro antigo
-    listarCategorias(tipo || undefined)
-      .then((dados) => {
+    Promise.all([listarCategorias(tipo || undefined), listarOrcamentos()])
+      .then(([dados, orcamentos]) => {
         if (cancelado) return
         setCategorias(dados)
+        setUsos(Object.fromEntries(orcamentos.map((u) => [u.categoria_id, u])))
         setErro(null)
       })
       .catch((e) => {
@@ -57,6 +67,7 @@ export default function Categorias() {
   function aoSalvar(mensagem: string) {
     setAbrirFormulario(false)
     setEditando(null)
+    setLimiteDe(null)
     setAviso({ texto: mensagem, erro: false })
     recarregar()
   }
@@ -115,6 +126,7 @@ export default function Categorias() {
             <tr>
               <th>Nome</th>
               <th>Tipo</th>
+              <th>Orçamento do mês</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -129,7 +141,21 @@ export default function Categorias() {
                 <td className={c.tipo === 'receita' ? 'positivo' : 'negativo'}>
                   {c.tipo === 'receita' ? 'Receita' : 'Despesa'}
                 </td>
+                <td>
+                  {/* RF020: só categoria de despesa tem limite (RN27) */}
+                  {c.tipo === 'despesa' &&
+                    (usos[c.id] ? (
+                      <BarraOrcamento uso={usos[c.id]} />
+                    ) : (
+                      <span className="sem-limite">Sem limite</span>
+                    ))}
+                </td>
                 <td className="acoes-linha">
+                  {c.tipo === 'despesa' && (
+                    <button type="button" className="secundario" onClick={() => setLimiteDe(c)}>
+                      Definir limite
+                    </button>
+                  )}
                   {/* RN09: categoria padrão não tem Editar nem Excluir */}
                   {!c.padrao && (
                     <>
@@ -153,6 +179,15 @@ export default function Categorias() {
           categoria={editando}
           onSalvo={aoSalvar}
           onCancelar={() => setAbrirFormulario(false)}
+        />
+      )}
+
+      {limiteDe && (
+        <FormularioLimite
+          categoria={limiteDe}
+          uso={usos[limiteDe.id] ?? null}
+          onSalvo={aoSalvar}
+          onCancelar={() => setLimiteDe(null)}
         />
       )}
 

@@ -1,6 +1,7 @@
 // I_NovoLancamento (RF010 e RF012) e IE_LancamentoValorInvalido.
 import { useEffect, useState } from 'react'
 import { hojeISO } from '../../../shared/utils/formatters'
+import { mensagemComAlerta } from '../../orcamento/alertas'
 import { lerErroDaApi } from '../services/erros'
 import {
   alterarLancamento,
@@ -60,13 +61,19 @@ export default function NovoLancamentoModal({ lancamento, onSalvo, onCancelar }:
 
     setSalvando(true)
     try {
+      let mensagem: string
       if (lancamento) {
         await alterarLancamento(lancamento.id, form)
-        onSalvo('Lançamento alterado com sucesso!')
+        mensagem = 'Lançamento alterado com sucesso!'
       } else {
         await registrarLancamento(form)
-        onSalvo('Lançamento registrado com sucesso!')
+        mensagem = 'Lançamento registrado com sucesso!'
       }
+      // RF020 (fluxo alternativo 1): despesa que leva a categoria a 90% ou mais
+      if (form.tipo === 'despesa' && form.categoria_id) {
+        mensagem = await mensagemComAlerta(mensagem, form.categoria_id, form.data)
+      }
+      onSalvo(mensagem)
     } catch (erro) {
       const { campo, mensagem } = lerErroDaApi(erro)
       setErros({ [campo ?? 'geral']: mensagem })
