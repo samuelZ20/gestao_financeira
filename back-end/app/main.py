@@ -7,6 +7,7 @@ from app.modules.contas.router import router as contas_router
 from app.modules.lancamentos.router import router as lancamentos_router
 from app.modules.lancamentos.router import tratar_erro_de_regra
 from app.modules.lancamentos.service import RegraDeNegocioError
+from app.modules.metas.router import router as metas_router
 from app.modules.painel.router import router as painel_router
 
 app = FastAPI(title="Meu Bolso API")
@@ -15,6 +16,7 @@ app.include_router(acesso_router)
 app.include_router(categorias_router)
 app.include_router(contas_router)
 app.include_router(lancamentos_router)
+app.include_router(metas_router)
 app.include_router(painel_router)
 
 # Deixa o front-end (porta 5173) chamar esta API

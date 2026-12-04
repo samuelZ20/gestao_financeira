@@ -1,0 +1,30 @@
+/* I_Metas: o resto do visual (botões, modal, avisos) vem de lancamentos.css */
+.grade-desejos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.cartao-desejo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.cartao-desejo h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.cartao-desejo .descricao { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.cartao-desejo .sem-descricao { opacity: 0.6; font-style: italic; }
+.cartao-desejo .valor { margin: 0; font-size: 22px; font-weight: 600; color: var(--text-h); }
+.cartao-desejo .acoes-linha { margin-top: auto; padding-top: 8px; }
+
+/* Descrição do formulário (lancamentos.css só estiliza input e select) */
+.modal textarea {
+  font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text-h); resize: vertical; min-height: 70px;
+}
+.campo .contador { font-size: 12px; opacity: 0.7; align-self: flex-end; }
