@@ -1,14 +1,18 @@
 """Testes de unidade do módulo Metas/Desejos (RF021 a RF024).
 
-Regras cobertas: RN29 (nome obrigatório e valor maior que zero) e
+Regras cobertas: RN29 (nome obrigatório e valor maior que zero),
+RN08 (situação do desejo: pode comprar, quanto falta e progresso),
+RN03 (saldo = receitas menos despesas até hoje) e
 "só do próprio usuário" (desejo de outro usuário responde 404).
 
 Lembrete das fixtures: o client roda como o usuário 1 (Ana);
-o usuário 2 é o Beto.
+o usuário 2 é o Beto. A Ana tem a categoria 1 (receita) e a 2 (despesa).
 """
+from datetime import date, timedelta
 from decimal import Decimal
 
-from app.models import Desejo
+from app.models import Categoria, Desejo, Lancamento
+from app.modules.metas import service
 
 
 def novo(client, **extra):
@@ -286,3 +290,209 @@ def test_rf024_excluir_desejo_do_beto_devolve_404(client, db):
     # Assert
     assert r.status_code == 404
     assert db.get(Desejo, id_do_beto) is not None  # continua no banco
+
+
+# ---------- RF022 / RN08: situação do desejo ----------
+def lancar(db, tipo: str, valor: str, usuario_id: int = 1, data: date | None = None) -> None:
+    """Cria um lançamento direto no banco (por padrão da Ana, com data de hoje).
+
+    Ana: receita na categoria 1 e despesa na categoria 2.
+    """
+    categoria_id = 1 if tipo == "receita" else 2
+    if usuario_id == 2:
+        # O Beto só tem a categoria 4 (despesa); cria uma de receita para ele
+        categoria = Categoria(usuario_id=2, nome="Salário", tipo="receita")
+        db.add(categoria)
+        db.flush()
+        categoria_id = categoria.id if tipo == "receita" else 4
+    db.add(
+        Lancamento(
+            usuario_id=usuario_id, categoria_id=categoria_id, tipo=tipo,
+            valor=Decimal(valor), data=data or date.today(), descricao="Teste",
+        )
+    )
+    db.commit()
+
+
+def com_saldo_1000(db) -> None:
+    """Saldo da Ana = 1000: receita de 1500 menos despesa de 500."""
+    lancar(db, "receita", "1500.00")
+    lancar(db, "despesa", "500.00")
+
+
+def situacao_de(client, nome: str = "Notebook") -> dict:
+    """Busca a lista (GET /desejos) e devolve o desejo com esse nome."""
+    return next(d for d in client.get("/desejos").json() if d["nome"] == nome)
+
+
+def test_rn08_saldo_maior_que_o_valor_pode_comprar(client, db):
+    # Arrange
+    com_saldo_1000(db)
+    novo(client, valor="500.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is True
+    assert Decimal(str(d["falta"])) == Decimal("0")
+    assert d["progresso"] == 100
+
+
+def test_rn08_saldo_igual_ao_valor_pode_comprar(client, db):
+    # Arrange: limite exato (saldo >= valor)
+    com_saldo_1000(db)
+    novo(client, valor="1000.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is True
+    assert Decimal(str(d["falta"])) == Decimal("0")
+    assert d["progresso"] == 100
+
+
+def test_rn08_um_centavo_acima_do_saldo_nao_pode_comprar(client, db):
+    # Arrange: logo acima do limite
+    com_saldo_1000(db)
+    novo(client, valor="1000.01")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    assert Decimal(str(d["falta"])) == Decimal("0.01")
+    assert d["progresso"] == 99  # 99,999% arredonda para baixo
+
+
+def test_rn08_falta_e_progresso_proporcional(client, db):
+    # Arrange
+    com_saldo_1000(db)
+    novo(client, valor="4000.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    assert Decimal(str(d["falta"])) == Decimal("3000.00")
+    assert d["progresso"] == 25
+
+
+def test_rn08_saldo_negativo_falta_cobrir_o_negativo_e_o_valor(client, db):
+    # Arrange: só despesa -> saldo -200
+    lancar(db, "despesa", "200.00")
+    novo(client, valor="500.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    # falta = valor - saldo = 500 - (-200): precisa cobrir os 200 negativos e os 500
+    assert Decimal(str(d["falta"])) == Decimal("700.00")
+    assert d["progresso"] == 0  # nunca negativo
+
+
+def test_rn08_sem_lancamentos_progresso_zero(client):
+    # Arrange: a Ana não tem lançamentos (saldo 0)
+    novo(client, valor="300.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    assert Decimal(str(d["falta"])) == Decimal("300.00")
+    assert d["progresso"] == 0
+
+
+def test_rn03_lancamento_futuro_nao_entra_no_saldo(client, db):
+    # Arrange: receita só amanhã
+    lancar(db, "receita", "5000.00", data=date.today() + timedelta(days=1))
+    novo(client, valor="100.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    assert d["progresso"] == 0
+
+
+def test_rn03_lancamento_de_hoje_entra_no_saldo(client, db):
+    # Arrange: limite da data (hoje entra)
+    lancar(db, "receita", "100.00", data=date.today())
+    novo(client, valor="100.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is True
+
+
+def test_rn03_lancamentos_do_beto_nao_entram_no_saldo_da_ana(client, db):
+    # Arrange
+    lancar(db, "receita", "5000.00", usuario_id=2)
+    novo(client, valor="100.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is False
+    assert d["progresso"] == 0
+
+
+def test_rf022_saldo_calculado_uma_vez_so_por_lista(client, db, monkeypatch):
+    # Arrange: três desejos e um contador de chamadas do cálculo de saldo
+    novo(client, nome="A")
+    novo(client, nome="B")
+    novo(client, nome="C")
+    chamadas = []
+
+    def saldo_falso(db, usuario_id, hoje):
+        chamadas.append(usuario_id)
+        return Decimal("0")
+
+    monkeypatch.setattr(service, "calcular_saldo", saldo_falso)
+
+    # Act
+    r = client.get("/desejos")
+
+    # Assert
+    assert len(r.json()) == 3
+    assert chamadas == [1]
+
+
+def test_rf022_situacao_atualiza_depois_de_nova_receita(client, db):
+    # Arrange
+    novo(client, valor="200.00")
+    assert situacao_de(client)["pode_comprar"] is False
+    lancar(db, "receita", "200.00")
+
+    # Act
+    d = situacao_de(client)
+
+    # Assert
+    assert d["pode_comprar"] is True
+
+
+def test_rn08_calcular_situacao_progresso_nunca_passa_de_100_nem_fica_negativo():
+    # Arrange
+    casos = [
+        (Decimal("999999"), Decimal("1.00"), 100),
+        (Decimal("-50"), Decimal("10.00"), 0),
+        (Decimal("0"), Decimal("10.00"), 0),
+        (Decimal("0.01"), Decimal("10.00"), 0),  # 0,1% vira 0
+        (Decimal("9.99"), Decimal("10.00"), 99),
+    ]
+
+    # Act
+    resultados = [service.calcular_situacao(s, v)["progresso"] for s, v, _ in casos]
+
+    # Assert
+    assert resultados == [esperado for _, _, esperado in casos]

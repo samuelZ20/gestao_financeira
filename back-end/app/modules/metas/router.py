@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_usuario_atual_id
 from app.modules.metas import service
-from app.modules.metas.schemas import DesejoEntrada, DesejoSaida
+from app.modules.metas.schemas import DesejoComSituacao, DesejoEntrada, DesejoSaida
 
 router = APIRouter(prefix="/desejos", tags=["Metas"])
 
@@ -14,10 +14,10 @@ Db = Annotated[Session, Depends(get_db)]
 UsuarioId = Annotated[int, Depends(get_usuario_atual_id)]
 
 
-@router.get("", response_model=list[DesejoSaida])
+@router.get("", response_model=list[DesejoComSituacao])
 def listar_desejos(db: Db, usuario_id: UsuarioId):
-    """RF022 - Consultar desejos (lista)."""
-    return service.listar(db, usuario_id)
+    """RF022 - Consultar desejos e situação (RN08)."""
+    return service.listar_com_situacao(db, usuario_id)
 
 
 @router.post("", response_model=DesejoSaida, status_code=201)
