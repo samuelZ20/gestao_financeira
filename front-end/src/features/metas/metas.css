@@ -28,3 +28,30 @@
   background: var(--bg); color: var(--text-h); resize: vertical; min-height: 70px;
 }
 .campo .contador { font-size: 12px; opacity: 0.7; align-self: flex-end; }
+
+/* RF022 / RN08: situação do desejo */
+.selo-pode-comprar {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  /* Mesmo verde do aviso de sucesso (lancamentos.css); o index.css não tem variável de verde */
+  background: rgba(30, 142, 62, 0.12);
+  color: #1e8e3e;
+}
+.situacao { display: flex; flex-direction: column; gap: 4px; }
+.situacao .falta { margin: 0; font-size: 14px; color: var(--text-h); }
+.barra-progresso {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.barra-preenchida {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.situacao .percentual { align-self: flex-end; font-size: 12px; color: var(--text); }

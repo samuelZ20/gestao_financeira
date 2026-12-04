@@ -1,0 +1,17 @@
+/* I_ContasAPagar: o resto do visual (tabela, botões, modal, avisos) vem de lancamentos.css */
+
+/* RF015: destaques da lista */
+.tabela tr.linha-atrasada { background: rgba(192, 57, 43, 0.08); }
+.tabela tr.linha-em-breve { background: rgba(230, 126, 34, 0.10); }
+
+.status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.status-pendente { background: var(--accent-bg); color: var(--accent); }
+.status-paga { background: rgba(30, 142, 62, 0.12); color: #1e8e3e; }
+.status-atrasada { background: rgba(192, 57, 43, 0.12); color: #c0392b; }
+.status-em-breve { background: rgba(230, 126, 34, 0.15); color: #b35900; }
+
+.resumo-contas { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+.resumo-contas span { font-size: 14px; }
+
+/* Caixa "Esta conta já foi paga" do formulário */
+.campo-marcar { display: flex; align-items: center; gap: 8px; font-size: 14px; }

@@ -1,6 +1,6 @@
 // Chamadas HTTP do módulo Metas/Desejos. O `api` já manda o token em toda requisição.
 import { api } from '../../../api/api'
-import type { Desejo, DesejoForm } from '../types'
+import type { Desejo, DesejoComSituacao, DesejoForm } from '../types'
 
 // Formato que a API devolve: o back usa Decimal, que vira string no JSON ("3500.00")
 interface DesejoDaApi {
@@ -10,15 +10,26 @@ interface DesejoDaApi {
   valor: string
 }
 
-// Único lugar onde o valor vira number. O resto da tela só conhece number.
+// Item da lista: o back manda também a situação (falta também é Decimal -> string)
+interface DesejoComSituacaoDaApi extends DesejoDaApi {
+  pode_comprar: boolean
+  falta: string
+  progresso: number
+}
+
+// Únicos lugares onde valor e falta viram number. O resto da tela só conhece number.
 function converter(d: DesejoDaApi): Desejo {
   return { ...d, valor: Number(d.valor) }
 }
 
-// RF022 (lista): os desejos do usuário, em ordem de nome
-export async function listarDesejos(): Promise<Desejo[]> {
-  const { data } = await api.get<DesejoDaApi[]>('/desejos')
-  return data.map(converter)
+function converterComSituacao(d: DesejoComSituacaoDaApi): DesejoComSituacao {
+  return { ...d, valor: Number(d.valor), falta: Number(d.falta) }
+}
+
+// RF022: os desejos do usuário, em ordem de nome, com a situação de cada um (RN08)
+export async function listarDesejos(): Promise<DesejoComSituacao[]> {
+  const { data } = await api.get<DesejoComSituacaoDaApi[]>('/desejos')
+  return data.map(converterComSituacao)
 }
 
 // RF021: a API responde 201 com o desejo criado

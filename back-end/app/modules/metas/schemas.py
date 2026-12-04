@@ -30,3 +30,11 @@ class DesejoSaida(BaseModel):
     nome: str
     descricao: str | None
     valor: Decimal
+
+
+class DesejoComSituacao(DesejoSaida):
+    """Desejo da lista (RF022) com a situação de compra calculada pela RN08."""
+
+    pode_comprar: bool  # saldo atual >= valor do desejo
+    falta: Decimal  # quanto falta juntar (0 quando pode comprar)
+    progresso: int  # de 0 a 100: quanto do valor o saldo já cobre

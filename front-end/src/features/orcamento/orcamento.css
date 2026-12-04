@@ -1,0 +1,23 @@
+/* Orçamento (RF019 e RF020): barras de uso nas telas de Categorias e Dashboard */
+.orcamento-uso { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.orcamento-uso small { font-size: 12px; }
+
+.orcamento-barra { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.orcamento-barra span { display: block; height: 100%; border-radius: 4px; }
+.barra-ok { background: #1e8e3e; }
+.barra-atencao { background: #e67e22; }
+.barra-ultrapassado { background: #c0392b; }
+
+/* RN28: alertas na própria tela */
+.orcamento-alerta { font-weight: 600; }
+.alerta-atencao { color: #b35900; }
+.alerta-ultrapassado { color: #c0392b; }
+
+.sem-limite { font-size: 13px; opacity: 0.6; }
+
+/* Dashboard: lista de categorias com barra */
+.orcamento-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.orcamento-item { display: flex; flex-direction: column; gap: 6px; }
+
+/* Formulário de limite: mês e ano lado a lado */
+.orcamento-periodo { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
