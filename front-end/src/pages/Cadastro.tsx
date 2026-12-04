@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/authContext'
 import { cadastrar, type CadastroForm } from '../features/acesso/services/acessoService'
+import '../features/acesso/acesso.css'
 
 // Um erro por campo: { email: 'Este e-mail já está cadastrado.' }
 type Erros = Partial<Record<keyof CadastroForm, string>>
@@ -65,45 +66,58 @@ export default function Cadastro() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: '64px auto', padding: 24 }}>
-      <h1>Criar conta</h1>
-      <form onSubmit={aoEnviar} noValidate style={{ display: 'grid', gap: 12 }}>
-        <label>
-          Nome
-          <input value={form.nome} onChange={(e) => mudar('nome', e.target.value)} />
-        </label>
-        {erros.nome && <small style={{ color: 'crimson' }}>{erros.nome}</small>}
+    <main className="acesso">
+      <section className="acesso-cartao">
+        <h1>Criar conta</h1>
+        <p className="acesso-subtitulo">Comece a organizar suas finanças</p>
 
-        <label>
-          E-mail
-          <input type="email" value={form.email} onChange={(e) => mudar('email', e.target.value)} />
-        </label>
-        {erros.email && <small style={{ color: 'crimson' }}>{erros.email}</small>}
+        <form className="acesso-form" onSubmit={aoEnviar} noValidate>
+          <div className="acesso-campo">
+            <label>
+              Nome
+              <input value={form.nome} onChange={(e) => mudar('nome', e.target.value)} />
+            </label>
+            {erros.nome && <small className="acesso-erro">{erros.nome}</small>}
+          </div>
 
-        <label>
-          Senha
-          <input type="password" value={form.senha} onChange={(e) => mudar('senha', e.target.value)} />
-        </label>
-        {erros.senha && <small style={{ color: 'crimson' }}>{erros.senha}</small>}
+          <div className="acesso-campo">
+            <label>
+              E-mail
+              <input type="email" value={form.email} onChange={(e) => mudar('email', e.target.value)} />
+            </label>
+            {erros.email && <small className="acesso-erro">{erros.email}</small>}
+          </div>
 
-        <label>
-          <input
-            type="checkbox"
-            checked={form.aceita_politica}
-            onChange={(e) => mudar('aceita_politica', e.target.checked)}
-          />{' '}
-          Li e aceito a política de privacidade
-        </label>
-        {erros.aceita_politica && <small style={{ color: 'crimson' }}>{erros.aceita_politica}</small>}
+          <div className="acesso-campo">
+            <label>
+              Senha
+              <input type="password" value={form.senha} onChange={(e) => mudar('senha', e.target.value)} />
+            </label>
+            {erros.senha && <small className="acesso-erro">{erros.senha}</small>}
+          </div>
 
-        {erroGeral && <p role="alert" style={{ color: 'crimson' }}>{erroGeral}</p>}
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Criando...' : 'Criar minha conta'}
-        </button>
-      </form>
-      <p>
-        Já tem conta? <Link to="/login">Entrar</Link>
-      </p>
+          <div className="acesso-campo">
+            <label className="acesso-aceite">
+              <input
+                type="checkbox"
+                checked={form.aceita_politica}
+                onChange={(e) => mudar('aceita_politica', e.target.checked)}
+              />
+              Li e aceito a política de privacidade
+            </label>
+            {erros.aceita_politica && <small className="acesso-erro">{erros.aceita_politica}</small>}
+          </div>
+
+          {erroGeral && <p role="alert" className="acesso-erro">{erroGeral}</p>}
+          <button type="submit" className="acesso-botao" disabled={enviando}>
+            {enviando ? 'Criando...' : 'Criar minha conta'}
+          </button>
+        </form>
+
+        <p className="acesso-rodape">
+          Já tem conta? <Link to="/login">Entrar</Link>
+        </p>
+      </section>
     </main>
   )
 }

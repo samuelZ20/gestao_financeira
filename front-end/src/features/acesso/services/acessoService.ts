@@ -22,3 +22,9 @@ export type CadastroForm = {
 export async function cadastrar(form: CadastroForm): Promise<void> {
   await api.post('/acesso/cadastro', form)
 }
+
+// RF005: exclui a conta e todos os dados (RN20: pede a senha). A API devolve 204.
+// No axios, o corpo de um DELETE vai na opção "data".
+export async function excluirConta(senha: string): Promise<void> {
+  await api.delete('/acesso/conta', { data: { senha } })
+}

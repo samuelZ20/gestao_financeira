@@ -1,0 +1,68 @@
+/* Visual das telas de acesso (Login e Cadastro), no mesmo estilo dos modais internos.
+   Cores vêm de src/index.css, então seguem o tema claro/escuro. */
+.acesso {
+  /* index.css não tem variável de vermelho: mesmo tom dos erros de lancamentos.css */
+  --erro: #c0392b;
+
+  /* Ocupa a altura que sobra no #root e centraliza o cartão nos dois sentidos */
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.acesso-cartao {
+  width: 100%;
+  max-width: 400px; /* em tela larga fica com 400px; em celular, encolhe */
+  box-sizing: border-box;
+  padding: 32px 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.acesso-cartao h1 { font-size: 32px; letter-spacing: -0.5px; margin: 0; }
+.acesso-subtitulo { margin: 4px 0 24px; font-size: 15px; }
+
+.acesso-form { display: flex; flex-direction: column; gap: 16px; }
+
+/* Rótulo em cima, campo embaixo (o <input> continua dentro do <label>) */
+.acesso-campo { display: flex; flex-direction: column; gap: 4px; }
+.acesso-campo label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-h); }
+.acesso-campo input {
+  font: inherit; font-size: 15px; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-h);
+  width: 100%; box-sizing: border-box; /* largura toda, contando borda e espaçamento */
+}
+.acesso-campo input:focus { outline: 2px solid var(--accent-border); outline-offset: 1px; border-color: var(--accent); }
+
+/* Checkbox ao lado do texto, alinhados no meio */
+.acesso-campo label.acesso-aceite { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.acesso-aceite input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+.acesso-erro { color: var(--erro); font-size: 13px; }
+p.acesso-erro {
+  padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  background: color-mix(in srgb, var(--erro) 12%, transparent);
+}
+
+/* Aviso de sucesso vindo de outra tela (ex.: conta excluída, RF005) */
+.acesso-aviso {
+  margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  background: rgba(30, 142, 62, 0.12); color: #1e8e3e;
+}
+
+.acesso-botao {
+  font: inherit; font-size: 16px; font-weight: 600; padding: 12px; border-radius: 8px; cursor: pointer;
+  width: 100%; border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+}
+.acesso-botao:hover { filter: brightness(1.08); }
+.acesso-botao:disabled { opacity: 0.55; cursor: wait; filter: none; }
+
+.acesso-rodape { margin-top: 20px; text-align: center; font-size: 14px; }
+.acesso-rodape a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.acesso-rodape a:hover { text-decoration: underline; }
