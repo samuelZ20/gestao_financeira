@@ -40,7 +40,7 @@ O **Meu Bolso** é uma aplicação web para uma pessoa controlar o próprio dinh
 - cadastrar desejos (metas de compra) e ver quais já podem ser comprados com o saldo atual;
 - ver um painel com saldo, receitas e despesas do mês e gráficos.
 
-**Fora do escopo:** integração com bancos, contas recorrentes automáticas, cartão de crédito, alertas por e-mail e aplicativo móvel.
+**Fora do escopo:** integração com bancos, cartão de crédito, alertas por e-mail e aplicativo móvel.
 
 ### Módulos e requisitos
 
@@ -49,7 +49,7 @@ O **Meu Bolso** é uma aplicação web para uma pessoa controlar o próprio dinh
 | Acesso | RF001 – RF005 |
 | Categorias | RF006 – RF009 |
 | Lançamentos | RF010 – RF013 |
-| Contas a pagar | RF014 – RF018 |
+| Contas a pagar | RF014 – RF018 (com a opção "Repetir todo mês": ao pagar uma conta recorrente, a do mês seguinte é criada sozinha, RN30) |
 | Orçamento | RF019 – RF020 |
 | Metas | RF021 – RF024 |
 | Painel | RF025 – RF027 |

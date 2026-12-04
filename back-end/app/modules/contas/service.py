@@ -1,4 +1,5 @@
 """Regras de negócio das contas a pagar (RF014 a RF018)."""
+import calendar
 from datetime import date
 
 from sqlalchemy import select, update
@@ -48,6 +49,48 @@ def _status_em_aberto(conta: ContaPagar) -> str:
     return "atrasada" if conta.vencimento < date.today() else "pendente"
 
 
+def mesmo_dia_no_mes_seguinte(vencimento: date) -> date:
+    """RN30: mesmo dia no mês seguinte; se o dia não existir, o último dia do mês.
+
+    Ex.: 10/12 -> 10/01 do ano seguinte; 31/01 -> 28/02 (ou 29 em ano bissexto).
+    """
+    ano, mes = (vencimento.year + 1, 1) if vencimento.month == 12 else (
+        vencimento.year, vencimento.month + 1
+    )
+    ultimo_dia = calendar.monthrange(ano, mes)[1]
+    return date(ano, mes, min(vencimento.day, ultimo_dia))
+
+
+def _criar_proxima_recorrente(db: Session, usuario_id: int, conta: ContaPagar) -> None:
+    """RN30: ao pagar uma conta recorrente, cria a do mês seguinte, sem commit.
+
+    Não duplica: se já existe uma conta igual (descrição, categoria e
+    vencimento), não cria outra. Assim, pagar, desfazer e pagar de novo
+    não gera duas.
+    """
+    vencimento = mesmo_dia_no_mes_seguinte(conta.vencimento)
+    ja_existe = db.scalar(
+        select(ContaPagar.id).where(
+            ContaPagar.usuario_id == usuario_id,
+            ContaPagar.descricao == conta.descricao,
+            ContaPagar.categoria_id == conta.categoria_id,
+            ContaPagar.vencimento == vencimento,
+        )
+    )
+    if ja_existe is not None:
+        return
+    proxima = ContaPagar(
+        usuario_id=usuario_id,
+        descricao=conta.descricao,
+        valor=conta.valor,
+        vencimento=vencimento,
+        categoria_id=conta.categoria_id,
+        recorrente=True,
+    )
+    proxima.status = _status_em_aberto(proxima)
+    db.add(proxima)
+
+
 def _pagar(db: Session, usuario_id: int, conta: ContaPagar) -> None:
     """RF018: cria a despesa da conta e liga os dois, sem fazer commit (RN06).
 
@@ -72,6 +115,10 @@ def _pagar(db: Session, usuario_id: int, conta: ContaPagar) -> None:
     conta.lancamento_id = lancamento.id
     conta.status = "paga"
 
+    # RN30: na mesma transação do pagamento, a conta recorrente "reinicia"
+    if conta.recorrente:
+        _criar_proxima_recorrente(db, usuario_id, conta)
+
 
 def _salvar(db: Session, conta: ContaPagar) -> ContaPagar:
     """Confirma a transação e devolve a conta atualizada."""
@@ -90,6 +137,7 @@ def cadastrar(db: Session, usuario_id: int, dados: ContaEntrada) -> ContaPagar:
         valor=dados.valor,
         vencimento=dados.vencimento,
         categoria_id=dados.categoria_id,
+        recorrente=dados.recorrente,
     )
     conta.status = _status_em_aberto(conta)
     db.add(conta)
@@ -136,7 +184,10 @@ def marcar_como_paga(db: Session, usuario_id: int, conta_id: int) -> ContaPagar:
 
 
 def desfazer_pagamento(db: Session, usuario_id: int, conta_id: int) -> ContaPagar:
-    """RF018: volta a conta para em aberto e apaga a despesa gerada (RN10)."""
+    """RF018: volta a conta para em aberto e apaga a despesa gerada (RN10).
+
+    RN30: a conta do mês seguinte, se já foi criada, continua existindo.
+    """
     conta = _buscar_do_usuario(db, usuario_id, conta_id)
     if conta.status != "paga":
         raise RegraDeNegocioError("Esta conta não está paga.", 409)
@@ -164,6 +215,7 @@ def alterar(
     conta.valor = dados.valor
     conta.vencimento = dados.vencimento
     conta.categoria_id = dados.categoria_id
+    conta.recorrente = dados.recorrente  # RN30: vale dali para frente
 
     if conta.status == "paga":
         # A despesa acompanha a conta, mas mantém a data em que foi paga
