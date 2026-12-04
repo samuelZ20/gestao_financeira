@@ -1,12 +1,13 @@
 """Formatos de entrada e saída das contas a pagar (RF014 a RF018)."""
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 Status = Literal["pendente", "paga", "atrasada"]
 
+DIAS_AVISO_VENCIMENTO = 7  # RF015: destaca as contas que vencem nos próximos 7 dias
 
 class ContaEntrada(BaseModel):
     """Dados enviados pelo front ao cadastrar (RF014) ou alterar (RF016)."""
@@ -37,3 +38,10 @@ class ContaSaida(BaseModel):
     categoria_id: int
     status: Status
     lancamento_id: int | None  # preenchido quando a conta é paga (RF018)
+    @computed_field
+    @property
+    def vence_em_breve(self) -> bool:
+        """RF015: pendente e vencendo entre hoje e os próximos 7 dias."""
+        hoje = date.today()
+        limite = hoje + timedelta(days=DIAS_AVISO_VENCIMENTO)
+        return self.status == "pendente" and hoje <= self.vencimento <= limite
