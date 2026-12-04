@@ -88,3 +88,63 @@ def cadastrar(db: Session, usuario_id: int, dados: ContaEntrada) -> ContaPagar:
         usuario_id=usuario_id,
         descricao=dados.descricao,
         valor=dados.valor,
+        vencimento=dados.vencimento,
+        categoria_id=dados.categoria_id,
+    )
+    conta.status = _status_em_aberto(conta)
+    db.add(conta)
+
+    if dados.ja_foi_paga:
+        db.flush()  # grava a conta ainda em aberto, sem confirmar
+        _pagar(db, usuario_id, conta)
+    return _salvar(db, conta)
+
+
+def _marcar_atrasadas(db: Session, usuario_id: int) -> None:
+    """RN05: conta pendente com vencimento antes de hoje passa a atrasada."""
+    db.execute(
+        update(ContaPagar)
+        .where(
+            ContaPagar.usuario_id == usuario_id,
+            ContaPagar.status == "pendente",
+            ContaPagar.vencimento < date.today(),
+        )
+        .values(status="atrasada")
+    )
+    db.commit()
+
+
+def listar(db: Session, usuario_id: int, status: str | None = None) -> list[ContaPagar]:
+    """RF015: lista as contas do usuário (RN18), da que vence primeiro à última.
+
+    Antes de listar, atualiza as atrasadas (RN05). Se o status vier,
+    traz só as contas daquele status.
+    """
+    _marcar_atrasadas(db, usuario_id)
+
+    consulta = select(ContaPagar).where(ContaPagar.usuario_id == usuario_id)
+    if status:
+        consulta = consulta.where(ContaPagar.status == status)
+    return list(db.scalars(consulta.order_by(ContaPagar.vencimento, ContaPagar.id)))
+
+
+def marcar_como_paga(db: Session, usuario_id: int, conta_id: int) -> ContaPagar:
+    """RF018: paga a conta e registra a despesa na mesma transação (RN06)."""
+    conta = _buscar_do_usuario(db, usuario_id, conta_id)
+    _pagar(db, usuario_id, conta)
+    return _salvar(db, conta)
+
+
+def desfazer_pagamento(db: Session, usuario_id: int, conta_id: int) -> ContaPagar:
+    """RF018: volta a conta para em aberto e apaga a despesa gerada (RN10)."""
+    conta = _buscar_do_usuario(db, usuario_id, conta_id)
+    if conta.status != "paga":
+        raise RegraDeNegocioError("Esta conta não está paga.", 409)
+
+    lancamento_id = conta.lancamento_id
+    # Primeiro a conta deixa de apontar para o lançamento; só depois ele é apagado
+    conta.lancamento_id = None
+    conta.status = _status_em_aberto(conta)
+    db.flush()
+    lancamentos_service.excluir_por_conta(db, usuario_id, lancamento_id)
+    return _salvar(db, conta)
