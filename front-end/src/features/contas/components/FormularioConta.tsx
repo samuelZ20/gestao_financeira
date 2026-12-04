@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { listarCategorias } from '../../categorias/services/categoriasService'
 import type { Categoria } from '../../categorias/types'
 import { lerErroDaApi } from '../../lancamentos/services/erros'
+import { mensagemComAlerta } from '../../orcamento/alertas'
 import { alterarConta, cadastrarConta } from '../services/contasService'
 import type { Conta } from '../types'
 
@@ -88,12 +89,17 @@ export default function FormularioConta({ conta, onSalvo, onCancelar }: Props) {
         onSalvo('Conta alterada.')
       } else {
         await cadastrarConta({ ...dados, ja_foi_paga: form.ja_foi_paga })
-        // IS_ContaPaga: avisa que a despesa já foi para o extrato
-        onSalvo(
-          form.ja_foi_paga
-            ? 'Conta cadastrada como paga. A despesa foi registrada no extrato.'
-            : 'Conta cadastrada.',
-        )
+        if (form.ja_foi_paga) {
+          // IS_ContaPaga + alerta do orçamento, se a categoria chegou a 90% (RF020)
+          onSalvo(
+            await mensagemComAlerta(
+              'Conta cadastrada como paga. A despesa foi registrada no extrato.',
+              dados.categoria_id,
+            ),
+          )
+        } else {
+          onSalvo('Conta cadastrada.')
+        }
       }
     } catch (erro) {
       // 422 da API aponta o campo (descricao, valor, categoria_id); sem campo -> "geral"

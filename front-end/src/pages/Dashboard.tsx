@@ -1,5 +1,5 @@
 // I_Dashboard (RF025, RF026, RF027): resumo do mês, últimas transações,
-// contas a pagar e gráficos.
+// contas a pagar e gráficos. RF020: orçamento do mês.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatCurrency, formatDate } from '../shared/utils/formatters'
@@ -7,6 +7,7 @@ import GraficoDespesas from '../features/painel/components/GraficoDespesas'
 import GraficoEvolucao from '../features/painel/components/GraficoEvolucao'
 import FiltroPeriodo from '../features/painel/components/FiltroPeriodo'
 import { usePainel } from '../features/painel/hooks/usePainel'
+import PainelOrcamento from '../features/orcamento/components/PainelOrcamento'
 import { mesAtual, periodoValido } from '../features/painel/periodo'
 import type { Periodo } from '../features/painel/periodo'
 import type { ContaResumo } from '../features/painel/types'
@@ -140,6 +141,8 @@ export default function Dashboard() {
                 <Link to="/contas">Ver contas a pagar</Link>
               </p>
             </section>
+
+            <PainelOrcamento />
 
             <section className="painel-bloco largo">
               <h2>Despesas por categoria</h2>

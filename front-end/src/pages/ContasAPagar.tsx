@@ -11,6 +11,7 @@ import {
 import type { Conta } from '../features/contas/types'
 import ConfirmacaoExclusao from '../features/lancamentos/components/ConfirmacaoExclusao'
 import { lerErroDaApi } from '../features/lancamentos/services/erros'
+import { mensagemComAlerta } from '../features/orcamento/alertas'
 import { formatCurrency, formatDate } from '../shared/utils/formatters'
 // Reaproveita o visual do Extrato (tabela, botões, modal, avisos)
 import '../features/lancamentos/lancamentos.css'
@@ -91,10 +92,12 @@ export default function ContasAPagar() {
   async function pagar(c: Conta) {
     try {
       await pagarConta(c.id)
-      setAviso({
-        texto: `Conta "${c.descricao}" paga. A despesa foi registrada no extrato.`,
-        erro: false,
-      })
+      // RF020 (fluxo alternativo 1): avisa se a categoria chegou a 90% do limite
+      const texto = await mensagemComAlerta(
+        `Conta "${c.descricao}" paga. A despesa foi registrada no extrato.`,
+        c.categoria_id,
+      )
+      setAviso({ texto, erro: false })
       recarregar()
     } catch (e) {
       setAviso({ texto: lerErroDaApi(e).mensagem, erro: true })
