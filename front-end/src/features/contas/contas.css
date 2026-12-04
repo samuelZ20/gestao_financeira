@@ -15,3 +15,6 @@
 
 /* Caixa "Esta conta já foi paga" do formulário */
 .campo-marcar { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+/* RN30: "todo dia 10" ao lado do valor da conta recorrente */
+.recorrente { display: block; font-size: 12px; color: var(--text); opacity: 0.7; }

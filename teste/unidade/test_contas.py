@@ -201,3 +201,93 @@ def test_rn10_excluir_conta_paga_exclui_a_despesa(client, db):
 
 def test_rf017_excluir_conta_inexistente_da_404(client):
     assert client.delete("/contas/999").status_code == 404
+
+
+# ---------- RN30: conta recorrente ("Repetir todo mês") ----------
+# Ano futuro fixo, para a conta do mês seguinte nascer sempre "pendente".
+ANO = HOJE.year + 1
+
+
+def contas_do_banco(db):
+    return db.scalars(select(ContaPagar).order_by(ContaPagar.vencimento)).all()
+
+
+def test_rn30_pagar_recorrente_cria_a_do_mes_seguinte(client, db):
+    # Arrange
+    conta = cadastrar(client, descricao="Aluguel", valor="1400.00",
+                      vencimento=date(ANO, 12, 10), recorrente=True)
+    # Act
+    resposta = client.post(f"/contas/{conta['id']}/pagar")
+    # Assert
+    assert resposta.status_code == 200
+    paga, proxima = contas_do_banco(db)
+    assert paga.status == "paga"
+    assert proxima.vencimento == date(ANO + 1, 1, 10)
+    assert proxima.status == "pendente"
+    assert proxima.recorrente is True
+    assert proxima.lancamento_id is None
+    assert (proxima.descricao, proxima.valor, proxima.categoria_id) == (
+        "Aluguel", Decimal("1400.00"), 2
+    )
+
+
+def test_rn30_pagar_nao_recorrente_nao_cria_nada(client, db):
+    # Arrange
+    conta = cadastrar(client)
+    # Act
+    client.post(f"/contas/{conta['id']}/pagar")
+    # Assert
+    assert len(contas_do_banco(db)) == 1
+
+
+def test_rn30_dia_que_nao_existe_usa_o_ultimo_dia_do_mes():
+    # Arrange
+    from app.modules.contas.service import mesmo_dia_no_mes_seguinte
+    # Act / Assert
+    assert mesmo_dia_no_mes_seguinte(date(2027, 1, 31)) == date(2027, 2, 28)
+    assert mesmo_dia_no_mes_seguinte(date(2028, 1, 31)) == date(2028, 2, 29)  # bissexto
+    assert mesmo_dia_no_mes_seguinte(date(2027, 3, 31)) == date(2027, 4, 30)
+    assert mesmo_dia_no_mes_seguinte(date(2027, 12, 31)) == date(2028, 1, 31)
+
+
+def test_rn30_pagar_desfazer_e_pagar_de_novo_nao_duplica(client, db):
+    # Arrange
+    conta = cadastrar(client, vencimento=date(ANO, 12, 10), recorrente=True)
+    # Act
+    client.post(f"/contas/{conta['id']}/pagar")
+    client.post(f"/contas/{conta['id']}/desfazer-pagamento")
+    client.post(f"/contas/{conta['id']}/pagar")
+    # Assert
+    assert len(contas_do_banco(db)) == 2
+
+
+def test_rn30_desfazer_nao_apaga_a_do_mes_seguinte(client, db):
+    # Arrange
+    conta = cadastrar(client, vencimento=date(ANO, 12, 10), recorrente=True)
+    client.post(f"/contas/{conta['id']}/pagar")
+    # Act
+    client.post(f"/contas/{conta['id']}/desfazer-pagamento")
+    # Assert
+    assert [c.vencimento for c in contas_do_banco(db)] == [
+        date(ANO, 12, 10), date(ANO + 1, 1, 10)
+    ]
+
+
+def test_rn30_cadastrar_sem_informar_recorrente_e_falso(client):
+    # Arrange / Act
+    conta = cadastrar(client)
+    # Assert
+    assert conta["recorrente"] is False
+
+
+def test_rn30_alterar_liga_e_desliga_recorrente(client, db):
+    # Arrange
+    conta = cadastrar(client, vencimento=date(ANO, 12, 10))
+    # Act
+    ligada = client.put(f"/contas/{conta['id']}",
+                        json=corpo(vencimento=date(ANO, 12, 10), recorrente=True)).json()
+    desligada = client.put(f"/contas/{conta['id']}",
+                           json=corpo(vencimento=date(ANO, 12, 10))).json()
+    # Assert
+    assert ligada["recorrente"] is True
+    assert desligada["recorrente"] is False

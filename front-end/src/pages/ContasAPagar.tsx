@@ -8,7 +8,7 @@ import {
   listarContas,
   pagarConta,
 } from '../features/contas/services/contasService'
-import type { Conta } from '../features/contas/types'
+import { avisoProximaRecorrente, type Conta } from '../features/contas/types'
 import ConfirmacaoExclusao from '../features/lancamentos/components/ConfirmacaoExclusao'
 import { lerErroDaApi } from '../features/lancamentos/services/erros'
 import { mensagemComAlerta } from '../features/orcamento/alertas'
@@ -97,7 +97,9 @@ export default function ContasAPagar() {
         `Conta "${c.descricao}" paga. A despesa foi registrada no extrato.`,
         c.categoria_id,
       )
-      setAviso({ texto, erro: false })
+      // RN30: a recorrente paga já gera a do mês seguinte
+      const extra = c.recorrente ? avisoProximaRecorrente(c.vencimento) : ''
+      setAviso({ texto: texto + extra, erro: false })
       recarregar()
     } catch (e) {
       setAviso({ texto: lerErroDaApi(e).mensagem, erro: true })
@@ -181,7 +183,15 @@ export default function ContasAPagar() {
                     <td>{formatDate(c.vencimento)}</td>
                     <td>{c.descricao}</td>
                     <td>{nomesCategorias[c.categoria_id] ?? '—'}</td>
-                    <td className="direita">{formatCurrency(c.valor)}</td>
+                    <td className="direita">
+                      {formatCurrency(c.valor)}
+                      {c.recorrente && (
+                        <small className="recorrente">
+                          {' '}
+                          todo dia {Number(c.vencimento.slice(8, 10))}
+                        </small>
+                      )}
+                    </td>
                     <td>
                       <span className={`status ${classe}`}>{texto}</span>
                     </td>

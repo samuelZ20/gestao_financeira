@@ -18,6 +18,7 @@ class ContaEntrada(BaseModel):
     vencimento: date
     categoria_id: int
     ja_foi_paga: bool = False  # RF014: cadastra e já paga, usando o fluxo do RF018
+    recorrente: bool = False  # RN30: "Repetir todo mês"
 
     @field_validator("descricao")
     @classmethod
@@ -40,6 +41,7 @@ class ContaSaida(BaseModel):
     categoria_id: int
     status: Status
     lancamento_id: int | None  # preenchido quando a conta é paga (RF018)
+    recorrente: bool = False  # RN30: "Repetir todo mês"
 
     @computed_field
     @property
