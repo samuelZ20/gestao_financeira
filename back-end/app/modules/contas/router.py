@@ -1,7 +1,7 @@
 """Rotas das contas a pagar (RF014 a RF018)."""
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -41,3 +41,16 @@ def marcar_conta_como_paga(conta_id: int, db: Db, usuario_id: UsuarioId):
 def desfazer_pagamento_da_conta(conta_id: int, db: Db, usuario_id: UsuarioId):
     """RF018 - Desfazer o pagamento (apaga a despesa gerada)."""
     return service.desfazer_pagamento(db, usuario_id, conta_id)
+
+
+@router.put("/{conta_id}", response_model=ContaSaida)
+def alterar_conta(conta_id: int, dados: ContaEntrada, db: Db, usuario_id: UsuarioId):
+    """RF016 - Alterar conta a pagar."""
+    return service.alterar(db, usuario_id, conta_id, dados)
+
+
+@router.delete("/{conta_id}", status_code=204)
+def excluir_conta(conta_id: int, db: Db, usuario_id: UsuarioId):
+    """RF017 - Excluir conta a pagar (a confirmação é feita na tela)."""
+    service.excluir(db, usuario_id, conta_id)
+    return Response(status_code=204)

@@ -3,7 +3,7 @@ import Layout from './components/Layout'
 import RotaProtegida from './components/RotaProtegida'
 import Cadastro from './pages/Cadastro'
 import Categorias from './pages/Categorias'
-import EmConstrucao from './pages/EmConstrucao'
+import ContasAPagar from './pages/ContasAPagar'
 import Extrato from './pages/Extrato'
 import Login from './pages/Login'
 import Metas from './pages/Metas'
@@ -28,7 +28,7 @@ export default function App() {
       >
         <Route path="/painel" element={<Dashboard />} />
         <Route path="/extrato" element={<Extrato />} />
-        <Route path="/contas" element={<EmConstrucao titulo="Contas a pagar" />} />
+        <Route path="/contas" element={<ContasAPagar />} />
         <Route path="/categorias" element={<Categorias />} />
         <Route path="/metas" element={<Metas />} />
         <Route path="/perfil" element={<Perfil />} />
