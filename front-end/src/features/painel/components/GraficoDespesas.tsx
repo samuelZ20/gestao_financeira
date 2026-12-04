@@ -8,7 +8,7 @@ const CORES = ['#2e7d6b', '#e0a030', '#4f7cac', '#c0563f', '#8a6bb1', '#5a9e4b',
 
 export default function GraficoDespesas({ itens }: { itens: DespesaCategoria[] }) {
   if (itens.length === 0) {
-    return <p className="vazio">Sem despesas neste mês.</p>
+    return <p className="vazio">Sem despesas neste período.</p>
   }
 
   const dados = itens.map((i) => ({ nome: i.categoria, valor: Number(i.valor) }))

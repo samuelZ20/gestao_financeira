@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -38,12 +39,13 @@ class ContasResumo(BaseModel):
 class ResumoSaida(BaseModel):
     """Resposta do RF025: o que o I_Dashboard mostra."""
 
-    ano: int
-    mes: int
-    saldo: Decimal  # acumulado até hoje (RN03), não depende do mês escolhido
-    receitas_mes: Decimal
-    despesas_mes: Decimal
-    ultimas_transacoes: list[TransacaoSaida]
+    inicio: date  # período escolhido (as duas datas entram)
+    fim: date
+    saldo: Decimal  # acumulado até hoje (RN03), não depende do período escolhido
+    receitas: Decimal  # do período
+    despesas: Decimal  # do período
+    transacoes: list[TransacaoSaida]  # as mais recentes do período (até o `limite` pedido)
+    total_transacoes: int  # quantas existem no período (para o botão "Ver mais")
     contas: ContasResumo
 
 
@@ -55,10 +57,10 @@ class DespesaCategoria(BaseModel):
 
 
 class DespesasPorCategoriaSaida(BaseModel):
-    """Resposta do RF026. Lista vazia = "Sem despesas neste mês."."""
+    """Resposta do RF026. Lista vazia = "Sem despesas neste período."."""
 
-    ano: int
-    mes: int
+    inicio: date
+    fim: date
     total: Decimal
     itens: list[DespesaCategoria]  # do maior para o menor
 
@@ -68,6 +70,21 @@ class MesResumo(BaseModel):
     mes: int
     receitas: Decimal
     despesas: Decimal
+
+
+class PontoEvolucao(BaseModel):
+    """Um dia, um mês ou um ano do gráfico (conforme o agrupamento)."""
+
+    inicio: date  # o dia, o dia 1 do mês ou o dia 1 de janeiro
+    receitas: Decimal
+    despesas: Decimal
+
+
+class EvolucaoSaida(BaseModel):
+    """Receitas e despesas do período, do mais antigo para o mais recente."""
+
+    agrupamento: Literal["dia", "mes", "ano"]
+    pontos: list[PontoEvolucao]
 
 
 class UltimosMesesSaida(BaseModel):

@@ -1,4 +1,4 @@
-"""Casos de validação de Lançamentos e Dashboard (CV-07 a CV-10) automatizados com Selenium.
+"""Casos de validação de Lançamentos e Dashboard (CV-07 a CV-11) automatizados com Selenium.
 
 Os passos seguem teste/validacao/casos-lancamentos-painel.md.
 """
@@ -60,9 +60,9 @@ def test_cv08_saldo_do_dashboard_e_receitas_menos_despesas(driver, usuario):
     # Assert: 1000 - 250 = 750 (RN03)
     saldo = esperar(driver, "//div[@class='cartao'][span='Saldo atual']/strong")
     assert sem_espaco_especial(saldo.text) == "R$ 750,00"
-    receitas = esperar(driver, "//div[@class='cartao'][span='Receitas do mês']/strong")
+    receitas = esperar(driver, "//div[@class='cartao'][span='Receitas do período']/strong")
     assert sem_espaco_especial(receitas.text) == "R$ 1.000,00"
-    despesas = esperar(driver, "//div[@class='cartao'][span='Despesas do mês']/strong")
+    despesas = esperar(driver, "//div[@class='cartao'][span='Despesas do período']/strong")
     assert sem_espaco_especial(despesas.text) == "R$ 250,00"
 
 
@@ -75,7 +75,7 @@ def test_cv09_dashboard_sem_despesas_no_mes(driver, usuario):
 
     # Assert
     aviso = esperar(driver, "//section[h2[normalize-space()='Despesas por categoria']]//p")
-    assert aviso.text == "Sem despesas neste mês."
+    assert aviso.text == "Sem despesas neste período."
 
 
 def test_cv10_despesas_por_categoria_mostram_valor_e_percentual(driver, usuario):
@@ -91,3 +91,26 @@ def test_cv10_despesas_por_categoria_mostram_valor_e_percentual(driver, usuario)
     linha = esperar(driver, "//section[h2[normalize-space()='Despesas por categoria']]//tbody/tr")
     texto = sem_espaco_especial(linha.text)
     assert "R$ 80,00" in texto and "100%" in texto
+
+
+def test_cv11_filtro_por_intervalo_de_datas(driver, usuario):
+    # Arrange: uma despesa de 40 feita hoje
+    cabecalho = token_de(usuario)
+    lancar(cabecalho, "despesa", "Lanche", "40.00")
+    entrar(driver, usuario)
+    abrir_dashboard(driver)
+    despesas = "//div[@class='cartao'][span='Despesas do período']/strong"
+
+    # Act 1: atalho "Última semana" inclui hoje
+    clicar_botao(driver, "Última semana")
+
+    # Assert 1
+    assert sem_espaco_especial(esperar(driver, despesas).text) == "R$ 40,00"
+
+    # Act 2: intervalo de anos passados (sem lançamentos)
+    esperar(driver, "//label[contains(., 'De')]//input").send_keys("01012020")
+    esperar(driver, "//label[contains(., 'Até')]//input").send_keys("31122020")
+
+    # Assert 2: nada de despesas em 2020
+    aviso = esperar(driver, "//section[h2[normalize-space()='Despesas por categoria']]//p")
+    assert aviso.text == "Sem despesas neste período."

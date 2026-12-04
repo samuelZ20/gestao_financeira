@@ -9,6 +9,7 @@ Aplicação web de finanças pessoais para uma pessoa controlar receitas, despes
 - Samuel Frizzone Cardoso
 - Gabriel Duarte Paiva
 - Victor Hugo Faria Aleixo
+
 ## Sumário
 
 1. [Contexto do problema e solução](#1-contexto-do-problema-e-solução)
@@ -142,7 +143,7 @@ Esta seção é para quem só quer **rodar o sistema** no próprio computador (p
 
    Deixe essa janela aberta também.
 
-7. **Abra o sistema no navegador:** <http://localhost:5173>. Deve aparecer a tela inicial do Meu Bolso. *(Enquanto as telas não forem implementadas, aparece a página padrão do Vite, com o título "Get started" e o botão "Count is 0".)*
+7. **Abra o sistema no navegador:** <http://localhost:5173>. Deve aparecer a tela de login do Meu Bolso. Crie uma conta em **Criar conta**; depois do login o sistema abre o **Extrato**, e o menu leva ao **Dashboard** (saldo, últimas transações e gráficos) e às demais telas.
 
 ### Como parar tudo
 
@@ -237,7 +238,7 @@ npm run dev
 
 | O quê | URL | O que deve aparecer |
 |---|---|---|
-| Front-end | <http://localhost:5173> | A aplicação React do Meu Bolso (por enquanto, a página padrão do Vite: "Get started" e o botão "Count is 0") |
+| Front-end | <http://localhost:5173> | A aplicação React do Meu Bolso (tela de login; depois de entrar, Extrato, Dashboard, Categorias e as demais telas) |
 | API | <http://localhost:8000> | Respostas JSON da API |
 | Documentação da API (Swagger) | <http://localhost:8000/docs> | Lista de rotas do FastAPI, que podem ser testadas pelo navegador |
 
@@ -254,6 +255,26 @@ python -m pytest ..\teste\unidade --cov=app --cov-report=term-missing --cov-repo
 - O resumo da cobertura aparece no terminal e o relatório HTML é gerado em `teste\cobertura\index.html`.
 - Use `python -m pytest` (e não só `pytest`) para que a pasta `back-end` entre no caminho do Python e o `import app` funcione nos testes.
 - O coverage cria um `.gitignore` dentro de `teste\cobertura`. Para entregar o relatório, apague esse `.gitignore` antes do commit.
+- Os testes de unidade usam um banco SQLite em memória, então não precisam do Docker. Só o teste de login (`test_rf002_login_valido_devolve_o_token`) precisa da `SECRET_KEY` preenchida no `back-end\.env`; sem ela esse teste falha.
+- O nome de cada arquivo de teste precisa começar com `test_` (ex.: `test_painel.py`); o pytest ignora os outros.
+- Para rodar só um arquivo: `python -m pytest ..\teste\unidade\test_painel.py`.
+
+#### Testes de interface (Selenium)
+
+Simulam o usuário no navegador e automatizam os casos de `teste\validacao\`. Precisam do sistema rodando (banco no Docker, `uvicorn` na porta 8000 e `npm run dev` na porta 5173) e do Google Chrome instalado. Com o `.venv` ativado, a partir da raiz do projeto:
+
+```bat
+cd teste\selenium
+python -m pytest
+```
+
+- Para rodar sem abrir a janela do Chrome: `set SELENIUM_HEADLESS=1` antes do comando (no PowerShell: `$env:SELENIUM_HEADLESS=1`).
+- Cada teste cria uma conta nova pela API, então pode rodar quantas vezes quiser.
+- Se o sistema não estiver de pé, os testes falham logo no início com `ConnectError` e o Chrome abre e fecha sozinho.
+
+#### Casos de validação
+
+Os casos manuais ficam em `teste\validacao\` (`casos-acesso-categorias.md` e `casos-lancamentos-painel.md`). Cada caso tem pré-condição, passos, entrada, saída esperada e um print da saída obtida em `teste\validacao\prints\` (um arquivo `CV-xx.png` por caso). Os mesmos casos estão automatizados em `teste\selenium\`.
 
 ### 3.5 Rotina de trabalho e regras de Git
 
@@ -469,14 +490,14 @@ Use `npm ci` (e não `npm install`): ele instala exatamente o que está no `pack
         *   **`back-end/app/modules/contas/`**: contas a pagar (RF014–RF018).
         *   **`back-end/app/modules/orcamento/`**: limite de gasto por categoria (RF019–RF020).
         *   **`back-end/app/modules/metas/`**: desejos/metas de compra (RF021–RF024).
-        *   **`back-end/app/modules/painel/`**: dados do painel (RF025–RF027).
+        *   **`back-end/app/modules/painel/`**: dados do painel: resumo do mês, despesas por categoria e últimos 6 meses (RF025–RF027).
 *   **`front-end/`**: interface em React + TypeScript (Vite). Contém `package.json`, `package-lock.json` e as configurações do Vite, do TypeScript e do Oxlint.
     *   **`front-end/public/`**: arquivos estáticos servidos sem processamento (favicon, ícones).
     *   **`front-end/src/`**: todo o código do front. `main.tsx` liga o React à página; `App.tsx` tem o menu e as rotas.
         *   **`front-end/src/api/`**: cliente Axios (`api.ts`) que envia o token em toda requisição.
         *   **`front-end/src/context/`**: estado de login (`AuthProvider.tsx` e `authContext.ts`).
         *   **`front-end/src/components/`**: componentes usados por várias telas (ex.: `RotaProtegida.tsx`).
-        *   **`front-end/src/pages/`**: uma tela por arquivo (`Login`, `Cadastro`, `Categorias`, `Extrato`).
+        *   **`front-end/src/pages/`**: uma tela por arquivo (`Login`, `Cadastro`, `Categorias`, `Extrato`, `Dashboard`).
         *   **`front-end/src/shared/utils/`**: funções utilitárias (ex.: `formatters.ts`, formatação de dinheiro e data).
         *   **`front-end/src/assets/`**: imagens importadas pelo código.
         *   **`front-end/src/features/`**: uma pasta por módulo (`acesso`, `categorias`, `lancamentos`, `contas`, `orcamento`, `metas`, `painel`), cada uma com `components/` (componentes de tela), `hooks/` (lógica de estado) e `services/` (chamadas à API).
@@ -485,7 +506,7 @@ Use `npm ci` (e não `npm install`): ele instala exatamente o que está no `pack
 *   **`teste/`**: testes e validação.
     *   **`teste/validacao/`**: casos de teste de validação (com base nos requisitos).
     *   **`teste/unidade/`**: testes automatizados do back-end (pytest).
-    *   **`teste/selenium/`**: scripts Selenium de teste da interface.
+    *   **`teste/selenium/`**: scripts Selenium de teste da interface (um arquivo por grupo de casos de validação).
     *   **`teste/cobertura/`**: relatório de cobertura gerado pelo pytest-cov.
 *   **`docs/`**: documentação do processo, como o [GITFLOW.md](docs/GITFLOW.md).
     *   **`docs/img/`**: imagens usadas na documentação (ex.: `gitflow.png`).

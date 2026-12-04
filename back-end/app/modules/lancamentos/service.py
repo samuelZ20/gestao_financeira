@@ -107,7 +107,18 @@ def consultar_mes(
     """RF011: lista os lançamentos do mês (mais recente primeiro) e o saldo."""
     inicio = date(ano, mes, 1)
     fim = date(ano, mes, monthrange(ano, mes)[1])
+    return consultar_periodo(db, usuario_id, inicio, fim, tipo, categoria_id)
 
+
+def consultar_periodo(
+    db: Session,
+    usuario_id: int,
+    inicio: date,
+    fim: date,
+    tipo: str | None = None,
+    categoria_id: int | None = None,
+) -> tuple[list[Lancamento], Decimal]:
+    """RF011: lançamentos do período (as duas datas entram), mais recente primeiro, e o saldo."""
     consulta = select(Lancamento).where(
         Lancamento.usuario_id == usuario_id,
         Lancamento.data >= inicio,

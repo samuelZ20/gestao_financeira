@@ -10,7 +10,9 @@ from app.modules.painel.schemas import (
     ContasResumo,
     DespesaCategoria,
     DespesasPorCategoriaSaida,
+    EvolucaoSaida,
     MesResumo,
+    PontoEvolucao,
     ResumoSaida,
     UltimosMesesSaida,
 )
@@ -18,6 +20,8 @@ from app.modules.painel.schemas import (
 QTD_ULTIMAS_TRANSACOES = 5
 DIAS_PROXIMAS = 7  # RF015: contas que vencem nos próximos 7 dias
 QTD_MESES_GRAFICO = 6  # RF027
+MAX_DIAS_POR_DIA = 31  # até 31 dias: uma barra por dia
+MAX_DIAS_POR_MES = 731  # até cerca de 2 anos: uma barra por mês; acima disso, por ano
 ZERO = Decimal("0")
 
 
@@ -49,29 +53,38 @@ def calcular_saldo(db: Session, usuario_id: int, hoje: date) -> Decimal:
     return Decimal(receitas) - Decimal(despesas)
 
 
-def totais_do_mes(db: Session, usuario_id: int, ano: int, mes: int) -> tuple[Decimal, Decimal]:
-    """Total de receitas e de despesas do mês escolhido."""
-    inicio, fim = _limites_do_mes(ano, mes)
+def totais_do_periodo(
+    db: Session, usuario_id: int, inicio: date, fim: date
+) -> tuple[Decimal, Decimal]:
+    """Total de receitas e de despesas do período (as duas datas entram)."""
     receitas, despesas = db.execute(
         select(_soma_por_tipo("receita"), _soma_por_tipo("despesa")).where(
             Lancamento.usuario_id == usuario_id,
             Lancamento.data >= inicio,
-            Lancamento.data < fim,
+            Lancamento.data <= fim,
         )
     ).one()
     return Decimal(receitas), Decimal(despesas)
 
 
-def ultimas_transacoes(db: Session, usuario_id: int) -> list[Lancamento]:
-    """Os lançamentos mais recentes (de qualquer mês), do mais novo para o mais antigo."""
+def transacoes_do_periodo(
+    db: Session, usuario_id: int, inicio: date, fim: date, limite: int
+) -> tuple[list[Lancamento], int]:
+    """Os `limite` lançamentos mais recentes do período e quantos existem no total."""
+    no_periodo = (
+        Lancamento.usuario_id == usuario_id,
+        Lancamento.data >= inicio,
+        Lancamento.data <= fim,
+    )
     consulta = (
         select(Lancamento)
         .options(joinedload(Lancamento.categoria))  # evita uma consulta por linha
-        .where(Lancamento.usuario_id == usuario_id)
+        .where(*no_periodo)
         .order_by(Lancamento.data.desc(), Lancamento.id.desc())
-        .limit(QTD_ULTIMAS_TRANSACOES)
+        .limit(limite)
     )
-    return list(db.scalars(consulta))
+    total = db.scalar(select(func.count(Lancamento.id)).where(*no_periodo))
+    return list(db.scalars(consulta)), int(total or 0)
 
 
 def resumo_de_contas(db: Session, usuario_id: int, hoje: date) -> ContasResumo:
@@ -96,27 +109,33 @@ def resumo_de_contas(db: Session, usuario_id: int, hoje: date) -> ContasResumo:
 
 
 def montar_resumo(
-    db: Session, usuario_id: int, ano: int, mes: int, hoje: date | None = None
+    db: Session,
+    usuario_id: int,
+    inicio: date,
+    fim: date,
+    hoje: date | None = None,
+    limite: int = QTD_ULTIMAS_TRANSACOES,
 ) -> ResumoSaida:
-    """RF025: saldo, receitas e despesas do mês, últimas transações e contas."""
+    """RF025: saldo, receitas e despesas do período, transações recentes e contas."""
     hoje = hoje or date.today()
-    receitas, despesas = totais_do_mes(db, usuario_id, ano, mes)
+    receitas, despesas = totais_do_periodo(db, usuario_id, inicio, fim)
+    transacoes, total_transacoes = transacoes_do_periodo(db, usuario_id, inicio, fim, limite)
     return ResumoSaida(
-        ano=ano,
-        mes=mes,
+        inicio=inicio,
+        fim=fim,
         saldo=calcular_saldo(db, usuario_id, hoje),
-        receitas_mes=receitas,
-        despesas_mes=despesas,
-        ultimas_transacoes=ultimas_transacoes(db, usuario_id),
+        receitas=receitas,
+        despesas=despesas,
+        transacoes=transacoes,
+        total_transacoes=total_transacoes,
         contas=resumo_de_contas(db, usuario_id, hoje),
     )
 
 
 def despesas_por_categoria(
-    db: Session, usuario_id: int, ano: int, mes: int
+    db: Session, usuario_id: int, inicio: date, fim: date
 ) -> DespesasPorCategoriaSaida:
-    """RF026: despesas do mês somadas por categoria, da maior para a menor."""
-    inicio, fim = _limites_do_mes(ano, mes)
+    """RF026: despesas do período somadas por categoria, da maior para a menor."""
     soma = func.sum(Lancamento.valor)
     linhas = db.execute(
         select(Categoria.id, Categoria.nome, soma)
@@ -125,7 +144,7 @@ def despesas_por_categoria(
             Lancamento.usuario_id == usuario_id,
             Lancamento.tipo == "despesa",
             Lancamento.data >= inicio,
-            Lancamento.data < fim,
+            Lancamento.data <= fim,
         )
         .group_by(Categoria.id, Categoria.nome)
         .order_by(soma.desc(), Categoria.nome)
@@ -143,7 +162,7 @@ def despesas_por_categoria(
         )
         for categoria_id, nome, valor in linhas
     ]
-    return DespesasPorCategoriaSaida(ano=ano, mes=mes, total=total, itens=itens)
+    return DespesasPorCategoriaSaida(inicio=inicio, fim=fim, total=total, itens=itens)
 
 
 def ultimos_meses(
@@ -179,3 +198,65 @@ def ultimos_meses(
         receitas, despesas = por_mes.get((ano, mes), (ZERO, ZERO))
         meses.append(MesResumo(ano=ano, mes=mes, receitas=receitas, despesas=despesas))
     return UltimosMesesSaida(meses=meses)
+
+
+def _agrupamento(inicio: date, fim: date) -> str:
+    """Escolhe a barra do gráfico pelo tamanho do período."""
+    dias = (fim - inicio).days + 1
+    if dias <= MAX_DIAS_POR_DIA:
+        return "dia"
+    return "mes" if dias <= MAX_DIAS_POR_MES else "ano"
+
+
+def _chave(agrupamento: str, dia: date) -> date:
+    """O primeiro dia do dia, do mês ou do ano em que `dia` cai."""
+    if agrupamento == "dia":
+        return dia
+    return dia.replace(day=1) if agrupamento == "mes" else dia.replace(month=1, day=1)
+
+
+def _proxima(agrupamento: str, chave: date) -> date:
+    if agrupamento == "dia":
+        return chave + timedelta(days=1)
+    if agrupamento == "mes":
+        return date(chave.year + (chave.month == 12), chave.month % 12 + 1, 1)
+    return date(chave.year + 1, 1, 1)
+
+
+def evolucao(db: Session, usuario_id: int, inicio: date, fim: date) -> EvolucaoSaida:
+    """Receitas e despesas do período, uma barra por dia, mês ou ano (RF027 flexível).
+
+    Dias, meses ou anos sem lançamentos aparecem com zero, para o gráfico não "pular".
+    """
+    agrupamento = _agrupamento(inicio, fim)
+    campos = [func.extract("year", Lancamento.data)]
+    if agrupamento != "ano":
+        campos.append(func.extract("month", Lancamento.data))
+    if agrupamento == "dia":
+        campos.append(func.extract("day", Lancamento.data))
+
+    linhas = db.execute(
+        select(*campos, _soma_por_tipo("receita"), _soma_por_tipo("despesa"))
+        .where(
+            Lancamento.usuario_id == usuario_id,
+            Lancamento.data >= inicio,
+            Lancamento.data <= fim,
+        )
+        .group_by(*campos)
+    ).all()
+
+    por_chave = {}
+    for linha in linhas:
+        *partes, receitas, despesas = linha
+        ano = int(partes[0])
+        mes = int(partes[1]) if len(partes) > 1 else 1  # no agrupamento por ano não há mês
+        dia = int(partes[2]) if len(partes) > 2 else 1  # nem dia, fora do agrupamento por dia
+        por_chave[date(ano, mes, dia)] = (Decimal(receitas), Decimal(despesas))
+
+    pontos = []
+    atual = _chave(agrupamento, inicio)
+    while atual <= fim:
+        receitas, despesas = por_chave.get(atual, (ZERO, ZERO))
+        pontos.append(PontoEvolucao(inicio=atual, receitas=receitas, despesas=despesas))
+        atual = _proxima(agrupamento, atual)
+    return EvolucaoSaida(agrupamento=agrupamento, pontos=pontos)

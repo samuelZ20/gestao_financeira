@@ -4,16 +4,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatCurrency, formatDate } from '../shared/utils/formatters'
 import GraficoDespesas from '../features/painel/components/GraficoDespesas'
-import GraficoMeses from '../features/painel/components/GraficoMeses'
+import GraficoEvolucao from '../features/painel/components/GraficoEvolucao'
+import FiltroPeriodo from '../features/painel/components/FiltroPeriodo'
 import { usePainel } from '../features/painel/hooks/usePainel'
+import { mesAtual, periodoValido } from '../features/painel/periodo'
+import type { Periodo } from '../features/painel/periodo'
 import type { ContaResumo } from '../features/painel/types'
 import '../features/lancamentos/lancamentos.css' // classes .tabela, .vazio, .aviso
 import '../features/painel/painel.css'
 
-function mesAtual(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
+const QTD_INICIAL = 5
+const QTD_A_MAIS = 10
 
 function ListaContas({ titulo, contas, vazio }: { titulo: string; contas: ContaResumo[]; vazio: string }) {
   return (
@@ -40,26 +41,35 @@ function ListaContas({ titulo, contas, vazio }: { titulo: string; contas: ContaR
 }
 
 export default function Dashboard() {
-  const [mes, setMes] = useState(mesAtual()) // formato "AAAA-MM"
-  const [ano, numeroMes] = mes.split('-').map(Number)
-  const { dados, carregando, erro } = usePainel(ano, numeroMes)
+  const [periodo, setPeriodo] = useState(mesAtual())
+  const [limite, setLimite] = useState(QTD_INICIAL) // quantas transações a lista mostra
+  const { dados, carregando, erro } = usePainel(
+    periodo.inicio,
+    periodo.fim,
+    limite,
+    periodoValido(periodo),
+  )
+
+  // Ao mudar o período, a lista de transações volta ao tamanho inicial.
+  function escolher(novo: Periodo) {
+    setPeriodo(novo)
+    setLimite(QTD_INICIAL)
+  }
 
   return (
     <main className="painel">
       <header className="painel-topo">
         <h1>Dashboard</h1>
-        <label>
-          Mês
-          <input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} />
-        </label>
       </header>
+
+      <FiltroPeriodo periodo={periodo} onChange={escolher} />
 
       {erro && <p className="aviso aviso-erro">{erro}</p>}
       {carregando && !dados && <p>Carregando…</p>}
 
       {dados && (
         <>
-          <section className="cartoes" aria-label="Resumo do mês">
+          <section className="cartoes" aria-label="Resumo do período">
             <div className="cartao">
               <span>Saldo atual</span>
               <strong className={Number(dados.resumo.saldo) < 0 ? 'negativo' : 'positivo'}>
@@ -67,23 +77,23 @@ export default function Dashboard() {
               </strong>
             </div>
             <div className="cartao">
-              <span>Receitas do mês</span>
-              <strong className="positivo">{formatCurrency(dados.resumo.receitas_mes)}</strong>
+              <span>Receitas do período</span>
+              <strong className="positivo">{formatCurrency(dados.resumo.receitas)}</strong>
             </div>
             <div className="cartao">
-              <span>Despesas do mês</span>
-              <strong className="negativo">{formatCurrency(dados.resumo.despesas_mes)}</strong>
+              <span>Despesas do período</span>
+              <strong className="negativo">{formatCurrency(dados.resumo.despesas)}</strong>
             </div>
           </section>
 
           <div className="painel-grade">
             <section className="painel-bloco">
-              <h2>Últimas transações</h2>
-              {dados.resumo.ultimas_transacoes.length === 0 ? (
-                <p className="vazio">Nenhuma transação registrada ainda.</p>
+              <h2>Transações do período</h2>
+              {dados.resumo.transacoes.length === 0 ? (
+                <p className="vazio">Nenhuma transação neste período.</p>
               ) : (
                 <ul>
-                  {dados.resumo.ultimas_transacoes.map((t) => (
+                  {dados.resumo.transacoes.map((t) => (
                     <li key={t.id}>
                       <span>
                         {formatDate(t.data)} · {t.descricao} ({t.categoria.nome})
@@ -95,6 +105,17 @@ export default function Dashboard() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {dados.resumo.total_transacoes > dados.resumo.transacoes.length && (
+                <p>
+                  <button
+                    type="button"
+                    className="secundario"
+                    onClick={() => setLimite(limite + QTD_A_MAIS)}
+                  >
+                    Ver mais ({dados.resumo.total_transacoes - dados.resumo.transacoes.length} restantes)
+                  </button>
+                </p>
               )}
               <p>
                 <Link to="/extrato">Ver extrato completo</Link>
@@ -126,8 +147,8 @@ export default function Dashboard() {
             </section>
 
             <section className="painel-bloco largo">
-              <h2>Receitas e despesas dos últimos 6 meses</h2>
-              <GraficoMeses meses={dados.meses} />
+              <h2>Receitas e despesas no período</h2>
+              <GraficoEvolucao evolucao={dados.evolucao} />
             </section>
           </div>
         </>

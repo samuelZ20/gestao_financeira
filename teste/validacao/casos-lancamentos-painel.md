@@ -28,19 +28,19 @@ Os casos usam a conta `validacao@teste.com` (criada no CV-01 do outro arquivo). 
 | Pré-condição | Conta sem lançamentos |
 | Passos | 1. No **Extrato**, registrar uma receita. 2. Registrar uma despesa. 3. Clicar em **Dashboard** no menu. |
 | Entrada | Receita `Salário` R$ 1.000,00 (hoje) · Despesa `Mercado do mês` R$ 250,00 (hoje) |
-| Saída esperada | Cartões: **Saldo atual R$ 750,00**, **Receitas do mês R$ 1.000,00**, **Despesas do mês R$ 250,00**; as duas transações aparecem em **Últimas transações** |
+| Saída esperada | Cartões: **Saldo atual R$ 750,00**, **Receitas do período R$ 1.000,00**, **Despesas do período R$ 250,00**; as duas transações aparecem em **Últimas transações** |
 | Saída obtida | ![CV-08](![alt text](prints/image-1.png)) |
 | Resultado | |
 
-## CV-09: Dashboard de um mês sem despesas
+## CV-09: Dashboard de um período sem despesas
 
 | Campo | Conteúdo |
 | --- | --- |
-| Funcionalidade | RF026 Gráfico de despesas por categoria (mês vazio) |
-| Pré-condição | Conta sem despesas no mês escolhido |
-| Passos | 1. Clicar em **Dashboard** no menu. 2. Olhar o bloco **Despesas por categoria**. |
-| Entrada | Mês atual, sem despesas |
-| Saída esperada | O bloco mostra **"Sem despesas neste mês."** no lugar do gráfico |
+| Funcionalidade | RF026 Gráfico de despesas por categoria (período vazio) |
+| Pré-condição | Conta sem despesas no período escolhido |
+| Passos | 1. Clicar em **Dashboard** no menu. 2. Escolher **Última semana** (ou datas em **De** e **Até** sem lançamentos). 3. Olhar o bloco **Despesas por categoria**. |
+| Entrada | Período padrão (mês atual), sem despesas |
+| Saída esperada | O bloco mostra **"Sem despesas neste período."** no lugar do gráfico |
 | Saída obtida | ![CV-09](![alt text](prints/image-4.png)) |
 | Resultado | |
 
@@ -54,6 +54,18 @@ Os casos usam a conta `validacao@teste.com` (criada no CV-01 do outro arquivo). 
 | Entrada | Despesa `Compras` R$ 80,00 (hoje) |
 | Saída esperada | O gráfico aparece e a tabela ao lado mostra a categoria com **R$ 80,00** e **100%** |
 | Saída obtida | ![CV-10](![alt text](prints/image-3.png)) |
+| Resultado | |
+
+## CV-11: Filtro do Dashboard por atalho e por intervalo de datas
+
+| Campo | Conteúdo |
+| --- | --- |
+| Funcionalidade | RF025 / RF026 Filtro de período (I_Dashboard) |
+| Pré-condição | Conta com uma despesa de R$ 40,00 feita hoje |
+| Passos | 1. Abrir o **Dashboard**. 2. Clicar em **Última semana**. 3. Em **De** digitar `01/01/2020` e em **Até** digitar `31/12/2020`. |
+| Entrada | Atalho **Última semana**; depois intervalo 01/01/2020 a 31/12/2020 |
+| Saída esperada | Com **Última semana**, **Despesas do período R$ 40,00**; com o intervalo de 2020, o bloco de categorias mostra **"Sem despesas neste período."** |
+| Saída obtida | ![CV-11](prints/CV-11.png) |
 | Resultado | |
 
 ---
