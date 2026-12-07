@@ -5,7 +5,7 @@ export interface Categoria {
   id: number
   nome: string
   tipo: Tipo
-  padrao: boolean // RN09/RN22: true = criada no cadastro; não pode ser editada nem excluída
+  padrao: boolean // RN09/RN22: true = criada no cadastro; não pode ser editada, mas pode ser excluída
 }
 
 // O que o formulário envia ao cadastrar (RF006) ou alterar (RF008)
