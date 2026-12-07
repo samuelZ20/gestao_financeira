@@ -80,11 +80,9 @@ def _garantir_nome_disponivel(
 
 
 def _bloquear_padrao(categoria: Categoria) -> None:
-    """RN09: as categorias padrão não podem ser alteradas nem excluídas."""
+    """RN09: as categorias padrão não podem ser alteradas (só excluídas)."""
     if categoria.padrao:
-        raise RegraDeNegocioError(
-            "Categorias padrão não podem ser alteradas nem excluídas.", 403
-        )
+        raise RegraDeNegocioError("Categorias padrão não podem ser alteradas.", 403)
 
 
 def _esta_em_uso(db: Session, categoria_id: int) -> bool:
@@ -158,9 +156,12 @@ def alterar(
 
 
 def excluir(db: Session, usuario_id: int, categoria_id: int) -> None:
-    """RF009: exclui uma categoria que o usuário criou e não usou."""
+    """RF009: exclui uma categoria do usuário que não está em uso.
+
+    Vale também para as categorias padrão (RN09): o usuário pode tirar as
+    que não usa. Só não pode excluir categoria em uso (RN04).
+    """
     categoria = _buscar_do_usuario(db, usuario_id, categoria_id)
-    _bloquear_padrao(categoria)  # RN09
     if _esta_em_uso(db, categoria.id):  # RN04
         raise RegraDeNegocioError(
             "Esta categoria já tem lançamentos ou contas e não pode ser excluída.", 409

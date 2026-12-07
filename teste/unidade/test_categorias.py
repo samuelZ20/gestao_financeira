@@ -1,7 +1,7 @@
 """Testes de unidade do módulo Categorias (RF006 a RF009).
 
 Regras cobertas: RN04 (categoria em uso não é excluída), RN09 (categoria
-padrão não é alterada nem excluída), RN14 (categoria em uso não muda de
+padrão não é alterada, mas pode ser excluída), RN14 (categoria em uso não muda de
 tipo), RN18 (só do próprio usuário), RN21 (nome único por usuário e tipo,
 sem diferenciar maiúsculas) e RN22 (categorias padrão criadas no cadastro).
 
@@ -162,9 +162,16 @@ def test_rn09_categoria_padrao_nao_pode_ser_alterada(client, db):
     assert r.status_code == 403
 
 
-def test_rn09_categoria_padrao_nao_pode_ser_excluida(client, db):
+def test_rn09_categoria_padrao_pode_ser_excluida(client, db):
     id_ = categoria_padrao(db)
-    assert client.delete(f"/categorias/{id_}").status_code == 403
+    assert client.delete(f"/categorias/{id_}").status_code == 204
+    assert db.get(Categoria, id_) is None
+
+
+def test_rn04_categoria_padrao_em_uso_nao_pode_ser_excluida(client, db):
+    id_ = categoria_padrao(db)
+    com_lancamento(db, id_)
+    assert client.delete(f"/categorias/{id_}").status_code == 409
     assert db.get(Categoria, id_) is not None
 
 
