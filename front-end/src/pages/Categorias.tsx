@@ -161,17 +161,15 @@ export default function Categorias() {
                       Definir limite
                     </button>
                   )}
-                  {/* RN09: categoria padrão não tem Editar nem Excluir */}
+                  {/* RN09: categoria padrão não pode ser editada, mas pode ser excluída */}
                   {!c.padrao && (
-                    <>
-                      <button type="button" className="secundario" onClick={() => abrirEdicao(c)}>
-                        Editar
-                      </button>
-                      <button type="button" className="perigo" onClick={() => setExcluindo(c)}>
-                        Excluir
-                      </button>
-                    </>
+                    <button type="button" className="secundario" onClick={() => abrirEdicao(c)}>
+                      Editar
+                    </button>
                   )}
+                  <button type="button" className="perigo" onClick={() => setExcluindo(c)}>
+                    Excluir
+                  </button>
                 </td>
               </tr>
             ))}
